@@ -1,0 +1,21 @@
+{{ define "title" }}History - {{ end }}
+{{ define "content" }}
+<div class="space-y-6">
+  <div class="flex justify-between items-center">
+    <h2 class="text-2xl font-bold text-slate-800">History & Trends</h2>
+    <a href="/api/v1/routine/export?format=csv" class="btn btn-sm btn-outline gap-2">📥 Download CSV</a>
+  </div>
+  <div class="card bg-white shadow-sm border border-gray-100">
+    <div class="card-body p-0">
+      <div class="overflow-x-auto">
+        <table class="table table-zebra w-full">
+          <thead class="bg-amber-50"><tr><th>Date</th><th>Bed</th><th>Wake</th><th>Duration</th><th>Sun</th><th>Quality</th><th>Score</th><th>Category</th><th></th></tr></thead>
+          <tbody>
+            {{ range .Logs }}<tr><td class="text-sm">{{ .LoggedAt }}</td><td>{{ .BedTime }}</td><td>{{ .WakeTime }}</td><td>{{ .Duration }}h</td><td>{{ .Sunlight }}m</td><td>{{ .Quality }}/10</td><td class="font-bold">{{ .Score }}</td><td><span class="badge badge-sm">{{ .Category }}</span></td><td><button class="btn btn-xs btn-ghost text-red-500" hx-delete="/api/v1/routine/{{ .ID }}" hx-confirm="Delete this log?" hx-target="closest tr" hx-swap="outerHTML">✕</button></td></tr>{{ else }}<tr><td colspan="9" class="text-center text-gray-400 py-8">No logs yet — log your first night!</td></tr>{{ end }}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{{ end }}

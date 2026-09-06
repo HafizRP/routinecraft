@@ -1,0 +1,42 @@
+[
+  {
+    "chronotype": "EARLY_LARK",
+    "morning_protocol": {"sunlight_target_mins": 15, "lux_target": 10000, "hydration_target_ml": 600, "protocol_title": "Early Lark Solar Activation", "steps": ["View outdoor sunlight within 20 mins of waking for 15 mins", "Drink 500ml water + pinch of salt", "10 min brisk walk"]},
+    "caffeine_window": {"caffeine_delay_mins": 90, "recommended_first_cup": "07:30", "absolute_cutoff_time": "13:30", "reasoning": "Delay 90m prevents crash"},
+    "evening_winddown": {"winddown_title": "Melatonin Surge", "screen_curfew_time": "20:30", "target_bedtime": "21:30", "room_temperature_c": 19, "steps": ["Dim lights", "Cool room to 19C", "Warm shower 60m before bed"]},
+    "substitutions": {"cloudy_day": "Use 10k lux lamp 30 mins", "indoor_worker": "Two 10-min walks at 10:00/13:00", "late_workout": "Avoid HIIT after 18:00", "shift_adaptation": "Use amber glasses"},
+    "source_summary": "Stanford Sleep Center & Huberman Lab"
+  },
+  {
+    "chronotype": "STANDARD_DIURNAL",
+    "morning_protocol": {"sunlight_target_mins": 15, "lux_target": 10000, "hydration_target_ml": 600, "protocol_title": "Solar Photoreceptor Activation & Hydration", "steps": ["View outdoor sunlight within 30 mins for 15 mins (no sunglasses)", "Drink 500ml water with Himalayan salt + lemon", "10 min light mobility or brisk walk"]},
+    "caffeine_window": {"caffeine_delay_mins": 90, "recommended_first_cup": "08:30", "absolute_cutoff_time": "14:30", "reasoning": "Delay 90m prevents afternoon adenosine crash; cutoff 14:30 preserves deep sleep"},
+    "evening_winddown": {"winddown_title": "Melatonin Surge & Temperature Cooling", "screen_curfew_time": "21:30", "target_bedtime": "22:30", "room_temperature_c": 19, "steps": ["Dim overhead lighting, blue-light filters", "Lower bedroom to 18-20C", "Warm shower 60 mins before bed"]},
+    "substitutions": {"cloudy_day": "Increase outdoor to 30 mins or 10k lux lamp 20 mins", "indoor_worker": "Two 10-min solar walks at 10:00/13:00", "late_workout": "If after 18:00 avoid HIIT; mobility + magnesium", "shift_adaptation": "Use amber glasses morning commute"},
+    "source_summary": "Stanford Center for Sleep Sciences & Huberman Lab Circadian Photobiology"
+  },
+  {
+    "chronotype": "LATE_OWL",
+    "morning_protocol": {"sunlight_target_mins": 20, "lux_target": 10000, "hydration_target_ml": 600, "protocol_title": "Delayed Solar Anchoring", "steps": ["View sunlight within 30 mins of waking for 20 mins", "Hydrate 600ml + electrolytes", "Gentle movement to raise core temp"]},
+    "caffeine_window": {"caffeine_delay_mins": 90, "recommended_first_cup": "10:00", "absolute_cutoff_time": "16:00", "reasoning": "Later wake shifts cutoff later but preserve 10h buffer"},
+    "evening_winddown": {"winddown_title": "Late Owl Wind-Down", "screen_curfew_time": "23:00", "target_bedtime": "00:00", "room_temperature_c": 19, "steps": ["Dim lights after 22:00", "Cool room", "Avoid late heavy meals"]},
+    "substitutions": {"cloudy_day": "Light box 30 mins", "indoor_worker": "Midday walk 15 mins", "late_workout": "Light yoga only", "shift_adaptation": "Block morning light if shift"},
+    "source_summary": "Salk Institute Chronobiology"
+  },
+  {
+    "chronotype": "SHIFT_WORKER",
+    "morning_protocol": {"sunlight_target_mins": 15, "lux_target": 10000, "hydration_target_ml": 600, "protocol_title": "Shift Worker Light Anchoring", "steps": ["View light at start of shift", "Hydrate immediately", "Brief walk to anchor alertness"]},
+    "caffeine_window": {"caffeine_delay_mins": 60, "recommended_first_cup": "Shift start +60m", "absolute_cutoff_time": "Shift mid +4h", "reasoning": "Anchor to shift start, not clock time"},
+    "evening_winddown": {"winddown_title": "Day Sleep Preparation", "screen_curfew_time": "Shift end -90m", "target_bedtime": "Shift end +60m", "room_temperature_c": 18, "steps": ["Amber glasses 2h before sleep", "Pitch-black room", "Cool room 18C"]},
+    "substitutions": {"cloudy_day": "Light box at shift start", "indoor_worker": "Light box breaks", "late_workout": "Avoid intense", "shift_adaptation": "Dark glasses commute home"},
+    "source_summary": "Stanford Shift Work & Circadian Lab"
+  },
+  {
+    "chronotype": "BURNOUT_RECOVERY",
+    "morning_protocol": {"sunlight_target_mins": 10, "lux_target": 5000, "hydration_target_ml": 500, "protocol_title": "Gentle Dawn Re-Entry", "steps": ["Soft outdoor light 10 mins, no pressure", "Warm water + lemon", "Gentle stretching 5 mins"]},
+    "caffeine_window": {"caffeine_delay_mins": 120, "recommended_first_cup": "09:30", "absolute_cutoff_time": "13:00", "reasoning": "Extended delay supports cortisol recovery"},
+    "evening_winddown": {"winddown_title": "Restorative Wind-Down", "screen_curfew_time": "20:00", "target_bedtime": "21:30", "room_temperature_c": 20, "steps": ["Very dim warm light", "No screens after 20:00", "Breathwork 4-7-8"]},
+    "substitutions": {"cloudy_day": "Gentle light box 15 mins", "indoor_worker": "Window light breaks", "late_workout": "Restorative walk only", "shift_adaptation": "Prioritize darkness for sleep"},
+    "source_summary": "Huberman Lab Stress & Recovery Protocols"
+  }
+]

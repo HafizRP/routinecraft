@@ -1,0 +1,37 @@
+{{ define "title" }}Login - {{ end }}
+{{ define "content" }}
+<div class="max-w-md mx-auto mt-10">
+  <div class="glass-card rounded-2xl p-8 shadow-xl">
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-bold text-slate-800 mb-2">Welcome Back</h1>
+      <p class="text-gray-500">Sign in to your circadian OS</p>
+    </div>
+    {{ if .Error }}<div class="alert alert-error mb-6 rounded-lg text-sm"><span>{{ .Error }}</span></div>{{ end }}
+    <form action="/api/v1/auth/login" method="POST" class="space-y-5">
+      <div class="form-control"><label class="label"><span class="label-text font-medium">Email</span></label><input type="email" name="email" class="input input-bordered w-full" required placeholder="user@routinecraft.test" /></div>
+      <div class="form-control"><label class="label"><span class="label-text font-medium">Password</span></label><input type="password" name="password" class="input input-bordered w-full" required placeholder="••••••••" /></div>
+      <button type="submit" class="btn bg-amber-500 hover:bg-amber-600 text-white w-full border-0 mt-4">Sign In</button>
+    </form>
+    <div class="divider text-xs text-gray-400">Demo Accounts</div>
+    <div class="text-xs text-gray-500 space-y-1 bg-amber-50 p-3 rounded-xl">
+      <div><b>Client:</b> user@routinecraft.test / User123!</div>
+      <div><b>Admin:</b> admin@routinecraft.test / Admin123!</div>
+    </div>
+    <p class="text-center text-sm text-gray-500 mt-6">No account? <a href="#" onclick="document.getElementById('register-modal').showModal()" class="text-amber-600 font-medium">Register</a></p>
+  </div>
+</div>
+<dialog id="register-modal" class="modal">
+  <div class="modal-box">
+    <h3 class="font-bold text-lg">Create Account</h3>
+    <form action="/api/v1/auth/register" method="POST" class="space-y-3 mt-4">
+      <input type="text" name="full_name" placeholder="Full Name" class="input input-bordered w-full" required />
+      <input type="email" name="email" placeholder="Email" class="input input-bordered w-full" required />
+      <input type="password" name="password" placeholder="Password (min 8 chars)" class="input input-bordered w-full" required />
+      <select name="chronotype" class="select select-bordered w-full"><option value="EARLY_LARK">🌅 Early Lark</option><option value="STANDARD_DIURNAL" selected>☀️ Standard Diurnal</option><option value="LATE_OWL">🦉 Late Owl</option><option value="SHIFT_WORKER">🏥 Shift Worker</option><option value="BURNOUT_RECOVERY">🌙 Burnout Recovery</option></select>
+      <input type="time" name="typical_wake_time" value="07:00" class="input input-bordered w-full" />
+      <button type="submit" class="btn bg-indigo-600 text-white w-full">Create Account</button>
+    </form>
+    <form method="dialog"><button class="btn btn-ghost w-full mt-2">Close</button></form>
+  </div>
+</dialog>
+{{ end }}

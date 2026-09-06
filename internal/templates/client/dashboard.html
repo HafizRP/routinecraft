@@ -1,0 +1,124 @@
+{{ define "title" }}Dashboard - {{ end }}
+{{ define "content" }}
+<div class="space-y-6">
+  <!-- Greeting + Streak -->
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-800">Rise and shine, {{ .User.FullName }}! ☀️</h2>
+      <p class="text-sm text-gray-500 flex items-center gap-2"><span class="badge badge-warning badge-sm">{{ .ChronotypeBadge }}</span> <span>{{ .Windows.SolarWindow }} Solar Window</span></p>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="badge badge-lg bg-gradient-to-r from-orange-400 to-red-500 text-white border-0 gap-1">🔥 {{ .User.CurrentStreak }}-Day Streak</span>
+    </div>
+  </div>
+
+  <!-- Radial Gauge + Consistency -->
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="card bg-white shadow-sm border border-amber-100">
+      <div class="card-body items-center text-center">
+        <h3 class="font-semibold text-slate-700">Circadian Alignment</h3>
+        <!-- SVG Radial Gauge -->
+        <div class="relative w-48 h-28 overflow-hidden mt-2">
+          <svg viewBox="0 0 200 110" class="w-full h-full">
+            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#FEE2E2" stroke-width="12" stroke-linecap="round"/>
+            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="{{ if lt .AlignmentScore 50 }}#EF4444{{ else if lt .AlignmentScore 65 }}#F97316{{ else if lt .AlignmentScore 80 }}#F59E0B{{ else if lt .AlignmentScore 90 }}#10B981{{ else }}#06B6D4{{ end }}" stroke-width="12" stroke-linecap="round" stroke-dasharray="{{ .AlignmentScore }} 100" style="transform: rotate(-0deg);"/>
+            <!-- needle -->
+            <line x1="100" y1="100" x2="100" y2="30" stroke="#334155" stroke-width="2" stroke-linecap="round" style="transform: rotate({{ .AlignmentScore }}deg); transform-origin: 100px 100px;"/>
+            <circle cx="100" cy="100" r="6" fill="#334155"/>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-end pb-1">
+            <span class="text-3xl font-bold text-slate-800">{{ .AlignmentScore }}</span>
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full {{ if lt .AlignmentScore 50 }}bg-red-100 text-red-700{{ else if lt .AlignmentScore 65 }}bg-orange-100 text-orange-700{{ else if lt .AlignmentScore 80 }}bg-amber-100 text-amber-700{{ else if lt .AlignmentScore 90 }}bg-emerald-100 text-emerald-700{{ else }}bg-cyan-100 text-cyan-700{{ end }}">{{ .AlignmentCategory }}</span>
+          </div>
+        </div>
+        <p class="text-xs text-gray-500 mt-2">Sleep {{ .SleepHours }}h • Alignment reflects light + sleep + quality</p>
+      </div>
+    </div>
+    <div class="card bg-white shadow-sm border border-indigo-100">
+      <div class="card-body">
+        <h3 class="font-semibold text-slate-700">Routine Consistency</h3>
+        <div class="flex justify-between text-xs text-gray-500 mt-2"><span>Start {{ .StartingPct }}%</span><span>Target {{ .TargetPct }}%</span></div>
+        <progress class="progress progress-warning w-full mt-1" value="{{ .CurrentPct }}" max="100"></progress>
+        <div class="text-sm font-medium text-indigo-600 mt-1">{{ .CurrentPct }}% — {{ if lt .CurrentPct 50 }}Keep building momentum!{{ else if lt .CurrentPct 80 }}Halfway hero!{{ else }}Almost mastery!{{ end }}</div>
+        <div class="flex flex-wrap gap-2 mt-3 text-xs">
+          <span class="badge badge-outline gap-1">☀️ Solar: {{ .Windows.SolarWindow }}</span>
+          <span class="badge badge-outline gap-1">☕ Cutoff: {{ .Windows.CaffeineCutoff }}</span>
+          <span class="badge badge-outline gap-1">🌙 Bed: {{ .Windows.TargetBedtime }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Log Modal Trigger -->
+  <div class="card bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg">
+    <div class="card-body p-5 flex flex-row items-center justify-between">
+      <div><h3 class="font-bold">Quick Log Last Night</h3><p class="text-sm opacity-90">Bed time • Wake time • Sunlight • Quality</p></div>
+      <button onclick="document.getElementById('log-modal').showModal()" class="btn btn-sm bg-white text-orange-600 border-0">Log Now</button>
+    </div>
+  </div>
+  <dialog id="log-modal" class="modal">
+    <div class="modal-box max-w-lg">
+      <h3 class="font-bold text-lg">Log Sleep & Morning Protocol</h3>
+      <form action="/api/v1/routine/log" method="POST" class="space-y-3 mt-4">
+        <div class="grid grid-cols-2 gap-3">
+          <label class="form-control"><span class="label-text">Bed Time</span><input type="time" name="bed_time" class="input input-bordered" required /></label>
+          <label class="form-control"><span class="label-text">Wake Time</span><input type="time" name="wake_time" class="input input-bordered" required /></label>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="form-control"><span class="label-text">Sunlight (mins)</span><input type="number" name="sunlight_exposure_mins" min="0" max="240" value="15" class="input input-bordered" required /></label>
+          <label class="form-control"><span class="label-text">Sleep Quality 1-10</span><input type="number" name="sleep_quality_rating" min="1" max="10" value="7" class="input input-bordered" required /></label>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" class="btn btn-ghost flex-1" hx-post="/api/v1/routine/preview" hx-include="closest form" hx-target="#preview-box" hx-swap="innerHTML">Preview</button>
+          <button type="submit" class="btn bg-amber-500 text-white flex-1">Save Routine Log</button>
+        </div>
+        <div id="preview-box" class="text-sm"></div>
+      </form>
+      <form method="dialog"><button class="btn btn-ghost w-full mt-2">Close</button></form>
+    </div>
+  </dialog>
+
+  <!-- Today's Protocol Cards -->
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="card bg-white shadow-sm border border-amber-100">
+      <div class="card-body">
+        <h3 class="font-bold text-slate-800 flex items-center gap-2">🌅 Morning Solar & Activation</h3>
+        <p class="text-sm font-medium text-amber-700">{{ .MorningProtocol.protocol_title }}</p>
+        <ul class="text-sm text-gray-600 list-disc pl-5 space-y-1 mt-2">
+          {{ range .MorningProtocol.steps }}<li>{{ . }}</li>{{ end }}
+        </ul>
+        <div class="mt-3 p-3 bg-amber-50 rounded-xl text-xs">
+          <b>Substitutions:</b> {{ .Substitutions.cloudy_day }}
+          <a href="/api/v1/recommendations/swap?key=cloudy_day" class="link link-primary ml-1">View Rainy Day Alternatives</a>
+        </div>
+        <div class="flex items-center gap-2 mt-3">
+          <span id="water-badge">💧 0 / 8 glasses</span>
+          <button class="btn btn-xs btn-info" hx-post="/api/v1/recommendations/progress" hx-vals='{"water_glasses_count":"1"}' hx-target="#water-badge" hx-swap="innerHTML">+ 💧</button>
+          <button class="btn btn-xs btn-ghost" hx-post="/api/v1/recommendations/progress" hx-vals='{"protocol":"Sunlight"}' hx-target="#toast-container" hx-swap="innerHTML">✓ Sunlight</button>
+        </div>
+        <div class="text-xs text-gray-400 mt-2">Source: {{ .SourceSummary }}</div>
+      </div>
+    </div>
+    <div class="card bg-white shadow-sm border border-indigo-100">
+      <div class="card-body">
+        <h3 class="font-bold text-slate-800 flex items-center gap-2">🌙 Evening Wind-Down & Sleep Architecture</h3>
+        <p class="text-sm text-gray-600">Screen curfew <b>{{ .EveningWinddown.screen_curfew_time }}</b> • Bed <b>{{ .EveningWinddown.target_bedtime }}</b> • Room <b>{{ .EveningWinddown.room_temperature_c }}°C</b></p>
+        <ul class="text-sm text-gray-600 list-disc pl-5 space-y-1 mt-2">
+          {{ range .EveningWinddown.steps }}<li>{{ . }}</li>{{ end }}
+        </ul>
+        <button class="btn btn-sm bg-indigo-600 text-white mt-3" hx-post="/api/v1/recommendations/winddown-complete" hx-target="#toast-container" hx-swap="innerHTML">✓ Complete Wind-Down</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Badges -->
+  <div class="card bg-white shadow-sm border border-gray-100">
+    <div class="card-body">
+      <h3 class="font-bold text-slate-800">🏆 Milestone Achievements</h3>
+      <div class="flex flex-wrap gap-2 mt-2">
+        {{ range .Badges }}<span class="badge badge-lg gap-1 bg-amber-50 border-amber-200">{{ .icon }} {{ .title }}</span>{{ else }}<span class="text-sm text-gray-400">No badges yet — log your first dawn!</span>{{ end }}
+      </div>
+    </div>
+  </div>
+</div>
+{{ end }}

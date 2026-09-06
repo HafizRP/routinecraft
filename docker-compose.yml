@@ -1,0 +1,47 @@
+name: routinecraft
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: routinecraft_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-routinecraft_app}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME:-routinecraft_db}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5438}:5432"
+    volumes:
+      - routinecraft_pgdata:/var/lib/postgresql/data
+    networks:
+      - routinecraft_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-routinecraft_app} -d ${DB_NAME:-routinecraft_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  app:
+    build: .
+    container_name: routinecraft_app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8085}:8080"
+    environment:
+      DATABASE_URL: postgres://${DB_USER:-routinecraft_app}:${DB_PASSWORD}@postgres:5432/${DB_NAME:-routinecraft_db}?sslmode=disable
+      PORT: 8080
+      JWT_SECRET: ${JWT_SECRET}
+      ENVIRONMENT: production
+    stop_grace_period: 15s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - routinecraft_net
+
+volumes:
+  routinecraft_pgdata:
+
+networks:
+  routinecraft_net:
+    driver: bridge

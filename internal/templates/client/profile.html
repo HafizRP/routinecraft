@@ -1,0 +1,29 @@
+{{ define "title" }}Profile - {{ end }}
+{{ define "content" }}
+<div class="space-y-6 max-w-2xl mx-auto">
+  <h2 class="text-2xl font-bold text-slate-800">Profile & Preferences</h2>
+  <div class="card bg-white shadow-sm border border-gray-100">
+    <div class="card-body">
+      <div class="flex items-center gap-4 mb-4">
+        <div class="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center text-2xl">{{ slice .User.FullName 0 1 }}</div>
+        <div><h3 class="font-bold">{{ .User.FullName }}</h3><p class="text-sm text-gray-500">{{ .User.Email }}</p><span class="badge badge-sm">{{ .User.Chronotype }}</span></div>
+      </div>
+      <form hx-post="/api/v1/auth/change-password" hx-swap="innerHTML" hx-target="#pw-result" class="space-y-3 border-t pt-4">
+        <h4 class="font-semibold">Change Password</h4>
+        <input type="password" name="current_password" placeholder="Current password" class="input input-bordered w-full" required />
+        <input type="password" name="new_password" placeholder="New password (min 8)" class="input input-bordered w-full" required />
+        <button type="submit" class="btn btn-warning w-full">Update Password</button>
+        <div id="pw-result" class="text-sm"></div>
+      </form>
+      <div class="divider"></div>
+      <div class="form-control"><label class="label"><span class="label-text">Chronotype</span></label><span class="badge badge-warning">{{ .User.Chronotype }}</span><span class="text-xs text-gray-400 ml-2">Edit in admin or contact support</span></div>
+      <div class="grid grid-cols-2 gap-3 text-sm mt-4">
+        <div class="p-3 bg-amber-50 rounded-xl text-center"><div class="font-bold text-amber-600">{{ .User.CurrentStreak }}</div><div class="text-xs">Current Streak</div></div>
+        <div class="p-3 bg-indigo-50 rounded-xl text-center"><div class="font-bold text-indigo-600">{{ .User.MaxStreak }}</div><div class="text-xs">Best Streak</div></div>
+      </div>
+      <div class="divider"></div>
+      <form action="/api/v1/auth/logout" method="POST" onsubmit="localStorage.clear()"><button type="submit" class="btn btn-error btn-outline w-full">Sign Out</button></form>
+    </div>
+  </div>
+</div>
+{{ end }}

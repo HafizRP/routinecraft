@@ -1,0 +1,17 @@
+{{ define "title" }}Plans - {{ end }}
+{{ define "content" }}
+<div class="space-y-4">
+  <h2 class="text-xl font-bold text-white">Daily Circadian Plans</h2>
+  <form method="GET" class="flex flex-wrap gap-2">
+    <input type="date" name="date" class="input input-sm bg-slate-900 border-slate-700" />
+    <select name="chronotype" class="select select-sm bg-slate-900 border-slate-700"><option value="All">All Chronotypes</option><option>EARLY_LARK</option><option>STANDARD_DIURNAL</option><option>LATE_OWL</option><option>SHIFT_WORKER</option><option>BURNOUT_RECOVERY</option></select>
+    <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+  </form>
+  <div class="overflow-x-auto">
+    <table class="table table-zebra bg-slate-800 rounded-xl text-sm">
+      <thead class="text-slate-400"><tr><th>Date</th><th>Chronotype</th><th>Morning</th><th>Caffeine</th><th>Evening</th><th>Status</th><th></th></tr></thead>
+      <tbody>{{ range .Plans }}<tr><td>{{ .plan_date }}</td><td><span class="badge badge-sm">{{ .chronotype }}</span></td><td class="max-w-xs truncate">{{ .morning_protocol }}</td><td class="max-w-xs truncate">{{ .caffeine_window }}</td><td class="max-w-xs truncate">{{ .evening_winddown }}</td><td>{{ if .is_overridden }}<span class="badge badge-warning badge-sm">Overridden</span>{{ else }}<span class="badge badge-success badge-sm">AI-Generated</span>{{ end }}</td><td><button onclick="document.getElementById('override-{{ .id }}').showModal()" class="btn btn-xs btn-warning">Override</button><dialog id="override-{{ .id }}" class="modal"><div class="modal-box bg-slate-800"><h3 class="font-bold">Override Plan</h3><form method="POST" action="/admin/plans/{{ .id }}/override" class="space-y-2 mt-3"><input name="morning_protocol" placeholder='{"protocol_title":"..."}' class="input input-sm w-full bg-slate-900" /><input name="caffeine_window" placeholder='{"absolute_cutoff_time":"14:00"}' class="input input-sm w-full bg-slate-900" /><button type="submit" class="btn btn-warning w-full">Save Override</button></form><form method="dialog"><button class="btn btn-ghost w-full mt-2">Close</button></form></div></dialog></td></tr>{{ else }}<tr><td colspan="7" class="text-center text-slate-500 py-6">No plans</td></tr>{{ end }}</tbody>
+    </table>
+  </div>
+</div>
+{{ end }}

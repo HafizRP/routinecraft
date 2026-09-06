@@ -1,0 +1,14 @@
+{{ define "title" }}Users - {{ end }}
+{{ define "content" }}
+<div class="space-y-4">
+  <div class="flex justify-between items-center"><h2 class="text-xl font-bold text-white">User Directory</h2><a href="/api/v1/admin/export?format=csv" class="btn btn-sm btn-outline">📥 Export CSV</a></div>
+  <form method="GET" class="flex gap-2"><input type="text" name="q" value="{{ .Q }}" placeholder="Search name/email" class="input input-bordered input-sm bg-slate-900 border-slate-700 flex-1" /><button type="submit" class="btn btn-sm btn-primary">Search</button></form>
+  <div class="overflow-x-auto">
+    <table class="table table-zebra bg-slate-800 rounded-xl">
+      <thead class="text-slate-400"><tr><th>Name</th><th>Email</th><th>Role</th><th>Chronotype</th><th>Streak</th><th>Active</th><th></th></tr></thead>
+      <tbody>{{ range .Users }}<tr><td class="font-medium text-white">{{ .full_name }}</td><td class="text-sm">{{ .email }}</td><td><span class="badge badge-sm">{{ .role }}</span></td><td><span class="badge badge-warning badge-sm">{{ .chronotype }}</span></td><td>{{ .streak }} 🔥</td><td>{{ if .is_active }}<span class="badge badge-success badge-sm">ACTIVE</span>{{ else }}<span class="badge badge-error badge-sm">SUSPENDED</span>{{ end }}</td><td><button class="btn btn-xs btn-ghost" hx-post="/admin/users/{{ .id }}/toggle-status" hx-target="closest tr" hx-swap="outerHTML">Toggle</button></td></tr>{{ else }}<tr><td colspan="7" class="text-center text-slate-500 py-6">No users</td></tr>{{ end }}</tbody>
+    </table>
+  </div>
+  <div class="text-xs text-slate-500">Page {{ .Page }} • Total {{ .Total }} • Limit {{ .Limit }}</div>
+</div>
+{{ end }}

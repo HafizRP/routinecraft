@@ -1,0 +1,23 @@
+{{ define "title" }}Overview - {{ end }}
+{{ define "content" }}
+<div class="space-y-6">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="stat bg-slate-800 rounded-xl border border-slate-700"><div class="stat-title text-slate-400">Total Users</div><div class="stat-value text-2xl text-white">{{ .TotalUsers }}</div><div class="stat-desc text-emerald-400">+15% this month</div></div>
+    <div class="stat bg-slate-800 rounded-xl border border-slate-700"><div class="stat-title text-slate-400">Active Today</div><div class="stat-value text-2xl text-white">{{ .ActiveToday }}</div><div class="stat-desc text-slate-500">logged today</div></div>
+    <div class="stat bg-slate-800 rounded-xl border border-slate-700"><div class="stat-title text-slate-400">Avg Alignment</div><div class="stat-value text-2xl text-amber-400">{{ .AvgAlignment }}</div><div class="stat-desc text-slate-500">High Synchrony</div></div>
+    <div class="stat bg-slate-800 rounded-xl border border-slate-700"><div class="stat-title text-slate-400">Total Logs</div><div class="stat-value text-2xl text-white">{{ .TotalLogs }}</div><div class="stat-desc text-slate-500">entries</div></div>
+  </div>
+  <div class="card bg-slate-800 border border-slate-700">
+    <div class="card-body">
+      <h3 class="font-bold text-white">Chronotype Distribution</h3>
+      {{ range .Distribution }}<div class="flex items-center gap-3 mt-2"><span class="w-32 text-sm">{{ .chronotype }}</span><progress class="progress progress-warning flex-1" value="{{ .pct }}" max="100"></progress><span class="text-sm w-12 text-right">{{ .pct }}%</span><span class="text-xs text-slate-500">{{ .count }}</span></div>{{ else }}<p class="text-sm text-slate-500">No data yet</p>{{ end }}
+    </div>
+  </div>
+  <div class="card bg-slate-800 border border-slate-700">
+    <div class="card-body">
+      <h3 class="font-bold text-white flex items-center justify-between">Hermes Sync Status <button class="btn btn-sm btn-warning" hx-post="/admin/sync/trigger" hx-target="#toast-container" hx-swap="innerHTML">⚡ Trigger Sync Now</button></h3>
+      <p class="text-sm text-slate-400">Last: {{ .LastSync }} • Status: {{ .LastStatus }} • Plans: {{ .TotalPlans }}</p>
+    </div>
+  </div>
+</div>
+{{ end }}
