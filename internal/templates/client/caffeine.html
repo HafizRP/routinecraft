@@ -1,0 +1,210 @@
+{{ define "title" }}Chrono-Pharmacology Caffeine Hub{{ end }}
+
+{{ define "content" }}
+<div class="space-y-8">
+  <!-- Header with Adenosine Cutoff Countdown -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-amber-100 pb-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+        <span>☕</span> Chrono-Pharmacology & Caffeine Half-Life Hub
+      </h1>
+      <p class="text-xs text-slate-500">Track molecular adenosine receptor clearance and safeguard Slow-Wave Sleep (SWS).</p>
+    </div>
+
+    <!-- Cutoff Alert Badge -->
+    <div class="p-3 rounded-xl bg-orange-50 border border-orange-200 flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-orange-500 text-white flex items-center justify-center font-bold text-sm">⏱️</div>
+      <div class="text-xs">
+        <div class="text-slate-500 font-mono text-[10px] uppercase font-bold">Absolute Caffeine Cutoff</div>
+        <div class="text-sm font-extrabold text-orange-900 font-mono">{{ .Status.CutoffTime }} (T_wake + 9.5h)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Metrics: Total Mg & Bedtime Safety Zone Gauge -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="glass-card p-5 rounded-2xl border border-amber-100 shadow-sm space-y-1">
+      <div class="text-xs text-slate-400 font-mono uppercase font-bold">Total Ingested Today</div>
+      <div class="text-3xl font-extrabold font-mono text-slate-900">{{ .Status.TotalTodayMg }} <span class="text-xs text-slate-500 font-normal">mg</span></div>
+      <div class="text-[11px] text-slate-500">Daily physiological max: 400mg</div>
+    </div>
+
+    <div class="glass-card p-5 rounded-2xl border border-amber-100 shadow-sm space-y-1">
+      <div class="text-xs text-slate-400 font-mono uppercase font-bold">Active Serum Caffeine Now</div>
+      <div class="text-3xl font-extrabold font-mono text-amber-600">{{ .Status.CurrentResidualMg }} <span class="text-xs text-slate-500 font-normal">mg</span></div>
+      <div class="text-[11px] text-slate-500">Decaying at t1/2 = 5.5 hours</div>
+    </div>
+
+    <div class="glass-card p-5 rounded-2xl border border-amber-100 shadow-sm space-y-1">
+      <div class="text-xs text-slate-400 font-mono uppercase font-bold">Projected Bedtime Residual</div>
+      <div class="text-3xl font-extrabold font-mono {{ if eq .Status.SafetyZone "GREEN" }}text-emerald-600{{ else if eq .Status.SafetyZone "AMBER" }}text-amber-500{{ else }}text-red-500{{ end }}">
+        {{ .Status.BedtimeProjectedResidualMg }} <span class="text-xs text-slate-500 font-normal">mg</span>
+      </div>
+      <div class="text-[11px] font-bold">
+        {{ if eq .Status.SafetyZone "GREEN" }}
+        <span class="text-emerald-600">🟢 Safe Deep Sleep Zone (&lt;25mg)</span>
+        {{ else if eq .Status.SafetyZone "AMBER" }}
+        <span class="text-amber-500">🟡 Mild SWS Fragmentation (25-50mg)</span>
+        {{ else }}
+        <span class="text-red-500">🔴 Severe Deep Sleep Suppression (&gt;50mg)</span>
+        {{ end }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Quick Logger -->
+  <div class="glass-card p-6 rounded-2xl border border-amber-200/60 bg-white/90 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">Quick Log Caffeine Intake</h2>
+        <p class="text-xs text-slate-500">Tap a standard beverage to compute instantaneous decay curves.</p>
+      </div>
+      <span class="badge badge-sm badge-warning font-mono text-[10px]">t1/2 = 5.5h</span>
+    </div>
+
+    <!-- Quick Buttons Grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <form action="/api/v1/caffeine/log" method="POST">
+        <input type="hidden" name="beverage_name" value="Espresso" />
+        <input type="hidden" name="caffeine_amount_mg" value="64" />
+        <button type="submit" class="btn btn-outline btn-sm w-full border-amber-200 hover:border-amber-400 hover:bg-amber-50 text-slate-700 text-xs font-mono justify-between">
+          <span>☕ Espresso</span><span class="text-amber-600 font-bold">64mg</span>
+        </button>
+      </form>
+
+      <form action="/api/v1/caffeine/log" method="POST">
+        <input type="hidden" name="beverage_name" value="Double Espresso" />
+        <input type="hidden" name="caffeine_amount_mg" value="128" />
+        <button type="submit" class="btn btn-outline btn-sm w-full border-amber-200 hover:border-amber-400 hover:bg-amber-50 text-slate-700 text-xs font-mono justify-between">
+          <span>☕ Double Shot</span><span class="text-amber-600 font-bold">128mg</span>
+        </button>
+      </form>
+
+      <form action="/api/v1/caffeine/log" method="POST">
+        <input type="hidden" name="beverage_name" value="Drip Coffee" />
+        <input type="hidden" name="caffeine_amount_mg" value="120" />
+        <button type="submit" class="btn btn-outline btn-sm w-full border-amber-200 hover:border-amber-400 hover:bg-amber-50 text-slate-700 text-xs font-mono justify-between">
+          <span>☕ Drip Coffee</span><span class="text-amber-600 font-bold">120mg</span>
+        </button>
+      </form>
+
+      <form action="/api/v1/caffeine/log" method="POST">
+        <input type="hidden" name="beverage_name" value="Cold Brew" />
+        <input type="hidden" name="caffeine_amount_mg" value="200" />
+        <button type="submit" class="btn btn-outline btn-sm w-full border-amber-200 hover:border-amber-400 hover:bg-amber-50 text-slate-700 text-xs font-mono justify-between">
+          <span>🧊 Cold Brew</span><span class="text-amber-600 font-bold">200mg</span>
+        </button>
+      </form>
+
+      <form action="/api/v1/caffeine/log" method="POST">
+        <input type="hidden" name="beverage_name" value="Matcha Latte" />
+        <input type="hidden" name="caffeine_amount_mg" value="70" />
+        <button type="submit" class="btn btn-outline btn-sm w-full border-amber-200 hover:border-amber-400 hover:bg-amber-50 text-slate-700 text-xs font-mono justify-between">
+          <span>🍵 Matcha</span><span class="text-amber-600 font-bold">70mg</span>
+        </button>
+      </form>
+
+      <form action="/api/v1/caffeine/log" method="POST">
+        <input type="hidden" name="beverage_name" value="Black Tea" />
+        <input type="hidden" name="caffeine_amount_mg" value="45" />
+        <button type="submit" class="btn btn-outline btn-sm w-full border-amber-200 hover:border-amber-400 hover:bg-amber-50 text-slate-700 text-xs font-mono justify-between">
+          <span>🫖 Black Tea</span><span class="text-amber-600 font-bold">45mg</span>
+        </button>
+      </form>
+
+      <form action="/api/v1/caffeine/log" method="POST">
+        <input type="hidden" name="beverage_name" value="Energy Drink" />
+        <input type="hidden" name="caffeine_amount_mg" value="150" />
+        <button type="submit" class="btn btn-outline btn-sm w-full border-amber-200 hover:border-amber-400 hover:bg-amber-50 text-slate-700 text-xs font-mono justify-between">
+          <span>⚡ Energy Can</span><span class="text-amber-600 font-bold">150mg</span>
+        </button>
+      </form>
+
+      <!-- Custom Log Modal Trigger -->
+      <button onclick="document.getElementById('custom_caff_modal').showModal()" class="btn btn-sm btn-ghost border border-dashed border-slate-300 text-xs font-mono">
+        + Custom Beverage
+      </button>
+    </div>
+  </div>
+
+  <!-- Half-Life Decay Visual SVG -->
+  <div class="glass-card p-6 rounded-2xl border border-amber-100 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-sm font-bold font-mono text-slate-800 uppercase tracking-wider">Metabolic Half-Life Decay Curve</h2>
+      <span class="text-xs text-slate-400 font-mono">C(t) = C0 &bull; 0.5^(dt/5.5)</span>
+    </div>
+    <div class="w-full h-36 bg-slate-900 rounded-xl p-3 relative overflow-hidden flex items-end">
+      <svg class="w-full h-full" viewBox="0 0 500 100" preserveAspectRatio="none">
+        <!-- Bedtime Danger Line at 50mg (Y = 50) -->
+        <line x1="0" y1="50" x2="500" y2="50" stroke="#EF4444" stroke-dasharray="4" stroke-width="1.5" />
+        <!-- Bedtime Warning Line at 25mg (Y = 75) -->
+        <line x1="0" y1="75" x2="500" y2="75" stroke="#10B981" stroke-dasharray="4" stroke-width="1.5" />
+        <!-- Mathematical decay curve -->
+        <path d="M 0,10 Q 150,70 300,85 T 500,95" fill="none" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
+      </svg>
+    </div>
+    <div class="flex justify-between text-[11px] font-mono text-slate-500">
+      <span>Morning Ingestion (0h)</span>
+      <span>1st Half-Life (5.5h)</span>
+      <span>2nd Half-Life (11h)</span>
+      <span>Bedtime Cutoff (16h)</span>
+    </div>
+  </div>
+
+  <!-- Today's Ingestion Logs Table -->
+  <div class="glass-card p-6 rounded-2xl border border-amber-100 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold font-mono text-slate-800 uppercase tracking-wider">Today's Ingestion Timeline</h2>
+    <div class="overflow-x-auto">
+      <table class="table table-sm w-full text-xs font-mono">
+        <thead>
+          <tr class="border-b border-amber-100 text-slate-500">
+            <th>BEVERAGE</th>
+            <th class="text-right">DOSE (MG)</th>
+            <th class="text-right">TIME</th>
+            <th class="text-right">BEDTIME RESIDUAL</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{ if .Status.Logs }}
+            {{ range .Status.Logs }}
+            <tr class="hover:bg-amber-50/50">
+              <td class="font-bold text-slate-900">{{ .BeverageName }}</td>
+              <td class="text-right text-amber-700 font-bold">{{ .CaffeineAmountMg }} mg</td>
+              <td class="text-right text-slate-500">{{ .ConsumedAt.Format "15:04" }}</td>
+              <td class="text-right font-bold {{ if lt .EstimatedBedtimeResidualMg 25.0 }}text-emerald-600{{ else }}text-orange-600{{ end }}">
+                ~{{ .EstimatedBedtimeResidualMg }} mg
+              </td>
+            </tr>
+            {{ end }}
+          {{ else }}
+            <tr>
+              <td colspan="4" class="text-center py-6 text-slate-400">No caffeine consumed today. Clean baseline!</td>
+            </tr>
+          {{ end }}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Caffeine Modal -->
+<dialog id="custom_caff_modal" class="modal">
+  <div class="modal-box bg-white text-slate-800 font-sans">
+    <h3 class="font-bold text-lg text-slate-900 mb-2">Log Custom Caffeine</h3>
+    <form action="/api/v1/caffeine/log" method="POST" class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Beverage Description</label>
+        <input type="text" name="beverage_name" required placeholder="Filter Brew with Oatmilk" class="input input-bordered w-full text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Estimated Caffeine (mg)</label>
+        <input type="number" name="caffeine_amount_mg" min="1" max="1000" required value="100" class="input input-bordered w-full text-sm font-mono" />
+      </div>
+      <div class="modal-action">
+        <button type="button" onclick="document.getElementById('custom_caff_modal').close()" class="btn btn-ghost btn-sm">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm bg-amber-500 hover:bg-amber-600 border-none text-white font-bold">Record Intake</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+{{ end }}

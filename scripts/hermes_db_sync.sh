@@ -19,7 +19,7 @@ else
   if [ ! -t 0 ]; then PAYLOAD=$(cat); fi
 fi
 if [ -z "$PAYLOAD" ]; then
-  echo "No payload provided" >&2
+  echo "Quarantine Alert: No payload provided" >&2
   finish_duration
   docker compose -p routinecraft exec -T postgres psql -U "$DB_USER" -d "$DB_NAME" -c "INSERT INTO sync_logs (sync_date, status, trigger_type, categories_count, duration_ms, details, executed_at) VALUES (CURRENT_DATE,'FAILED','$TRIGGER_TYPE',0,$DURATION_MS,'No payload provided',NOW());" 2>/dev/null || true
   exit 1
@@ -27,7 +27,7 @@ fi
 
 # Validate JSON syntax
 if ! echo "$PAYLOAD" | jq empty 2>/dev/null; then
-  echo "Schema validation error: invalid JSON" >&2
+  echo "Quarantine Alert: Schema validation error: invalid JSON" >&2
   finish_duration
   docker compose -p routinecraft exec -T postgres psql -U "$DB_USER" -d "$DB_NAME" -c "INSERT INTO sync_logs (sync_date, status, trigger_type, categories_count, duration_ms, details, executed_at) VALUES (CURRENT_DATE,'FAILED','$TRIGGER_TYPE',0,$DURATION_MS,'Schema validation error: invalid JSON',NOW());" 2>/dev/null || true
   exit 1
@@ -35,7 +35,7 @@ fi
 # Must be array of 5
 LEN=$(echo "$PAYLOAD" | jq 'length' 2>/dev/null)
 if [ "$LEN" != "5" ]; then
-  echo "Schema validation error: expected 5 chronotypes, got $LEN" >&2
+  echo "Quarantine Alert: Schema validation error: expected 5 chronotypes, got $LEN" >&2
   finish_duration
   docker compose -p routinecraft exec -T postgres psql -U "$DB_USER" -d "$DB_NAME" -c "INSERT INTO sync_logs (sync_date, status, trigger_type, categories_count, duration_ms, details, executed_at) VALUES (CURRENT_DATE,'FAILED','$TRIGGER_TYPE',0,$DURATION_MS,'Schema validation error: length !=5',NOW());" 2>/dev/null || true
   exit 1
@@ -43,7 +43,7 @@ fi
 # Check required keys
 for key in chronotype morning_protocol caffeine_window evening_winddown substitutions; do
   if ! echo "$PAYLOAD" | jq -e "all(.[]; has(\"$key\"))" > /dev/null; then
-    echo "Schema validation error: missing key $key" >&2
+    echo "Quarantine Alert: Schema validation error: missing key $key" >&2
     finish_duration
     docker compose -p routinecraft exec -T postgres psql -U "$DB_USER" -d "$DB_NAME" -c "INSERT INTO sync_logs (sync_date, status, trigger_type, categories_count, duration_ms, details, executed_at) VALUES (CURRENT_DATE,'FAILED','$TRIGGER_TYPE',0,$DURATION_MS,'Schema validation error: missing $key',NOW());" 2>/dev/null || true
     exit 1

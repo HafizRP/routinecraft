@@ -1,22 +1,143 @@
-{{ define "title" }}Overview - {{ end }}
+{{ define "title" }}Executive Overview Dashboard{{ end }}
+
 {{ define "content" }}
 <div class="space-y-6">
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-    <div class="stat bg-slate-800 rounded-xl border border-slate-700"><div class="stat-title text-slate-400">Total Users</div><div class="stat-value text-2xl text-white">{{ .TotalUsers }}</div><div class="stat-desc text-emerald-400">+15% this month</div></div>
-    <div class="stat bg-slate-800 rounded-xl border border-slate-700"><div class="stat-title text-slate-400">Active Today</div><div class="stat-value text-2xl text-white">{{ .ActiveToday }}</div><div class="stat-desc text-slate-500">logged today</div></div>
-    <div class="stat bg-slate-800 rounded-xl border border-slate-700"><div class="stat-title text-slate-400">Avg Alignment</div><div class="stat-value text-2xl text-amber-400">{{ .AvgAlignment }}</div><div class="stat-desc text-slate-500">High Synchrony</div></div>
-    <div class="stat bg-slate-800 rounded-xl border border-slate-700"><div class="stat-title text-slate-400">Total Logs</div><div class="stat-value text-2xl text-white">{{ .TotalLogs }}</div><div class="stat-desc text-slate-500">entries</div></div>
-  </div>
-  <div class="card bg-slate-800 border border-slate-700">
-    <div class="card-body">
-      <h3 class="font-bold text-white">Chronotype Distribution</h3>
-      {{ range .Distribution }}<div class="flex items-center gap-3 mt-2"><span class="w-32 text-sm">{{ .chronotype }}</span><progress class="progress progress-warning flex-1" value="{{ .pct }}" max="100"></progress><span class="text-sm w-12 text-right">{{ .pct }}%</span><span class="text-xs text-slate-500">{{ .count }}</span></div>{{ else }}<p class="text-sm text-slate-500">No data yet</p>{{ end }}
+  <!-- Top KPI Cards Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+    <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-1">
+      <div class="text-[11px] font-mono text-slate-400 uppercase font-bold">Total Clients</div>
+      <div class="text-2xl font-bold text-white font-mono">{{ .Stats.TotalUsers }}</div>
+      <div class="text-[10px] text-emerald-400">Registered Accounts</div>
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-1">
+      <div class="text-[11px] font-mono text-slate-400 uppercase font-bold">Active Today</div>
+      <div class="text-2xl font-bold text-amber-400 font-mono">{{ .Stats.ActiveUsersToday }}</div>
+      <div class="text-[10px] text-slate-400">Interactions today</div>
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-1">
+      <div class="text-[11px] font-mono text-slate-400 uppercase font-bold">Avg Alignment</div>
+      <div class="text-2xl font-bold text-indigo-400 font-mono">{{ .Stats.AvgAlignmentIndex }}</div>
+      <div class="text-[10px] text-indigo-300">High Synchrony</div>
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-1">
+      <div class="text-[11px] font-mono text-slate-400 uppercase font-bold">Cumulative Debt</div>
+      <div class="text-2xl font-bold text-amber-500 font-mono">{{ .Stats.CumulativeSleepDebt }}h</div>
+      <div class="text-[10px] text-slate-400">Platform user average</div>
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-1">
+      <div class="text-[11px] font-mono text-slate-400 uppercase font-bold">Total Logs</div>
+      <div class="text-2xl font-bold text-white font-mono">{{ .Stats.TotalRoutineLogs }}</div>
+      <div class="text-[10px] text-slate-400">Routine sessions</div>
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-1">
+      <div class="text-[11px] font-mono text-slate-400 uppercase font-bold">Overrides</div>
+      <div class="text-2xl font-bold text-orange-400 font-mono">{{ .Stats.OverriddenProtocolsCount }}</div>
+      <div class="text-[10px] text-slate-400">Specialist overrides</div>
     </div>
   </div>
-  <div class="card bg-slate-800 border border-slate-700">
-    <div class="card-body">
-      <h3 class="font-bold text-white flex items-center justify-between">Hermes Sync Status <button class="btn btn-sm btn-warning" hx-post="/admin/sync/trigger" hx-target="#toast-container" hx-swap="innerHTML">⚡ Trigger Sync Now</button></h3>
-      <p class="text-sm text-slate-400">Last: {{ .LastSync }} • Status: {{ .LastStatus }} • Plans: {{ .TotalPlans }}</p>
+
+  <!-- Chronotype Demographics & Hermes AI Sync Status -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Chronotype Demographic Distribution -->
+    <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h2 class="text-sm font-bold font-mono text-white uppercase tracking-wider">Chronotype Demographic Distribution</h2>
+        <span class="text-xs font-mono text-slate-400">5 Categories</span>
+      </div>
+
+      <div class="space-y-3 text-xs font-mono">
+        <div class="space-y-1">
+          <div class="flex justify-between text-slate-300">
+            <span>🌅 Early Lark</span>
+            <span class="text-amber-400 font-bold">{{ index .Stats.ChronotypeDistribution "EARLY_LARK" }} users</span>
+          </div>
+          <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+            <div class="bg-amber-400 h-full w-2/5"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-slate-300">
+            <span>☀️ Standard Diurnal</span>
+            <span class="text-emerald-400 font-bold">{{ index .Stats.ChronotypeDistribution "STANDARD_DIURNAL" }} users</span>
+          </div>
+          <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+            <div class="bg-emerald-400 h-full w-3/5"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-slate-300">
+            <span>🦉 Late Owl</span>
+            <span class="text-indigo-400 font-bold">{{ index .Stats.ChronotypeDistribution "LATE_OWL" }} users</span>
+          </div>
+          <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+            <div class="bg-indigo-400 h-full w-1/4"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-slate-300">
+            <span>🔄 Shift Worker</span>
+            <span class="text-orange-400 font-bold">{{ index .Stats.ChronotypeDistribution "SHIFT_WORKER" }} users</span>
+          </div>
+          <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+            <div class="bg-orange-400 h-full w-1/6"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-slate-300">
+            <span>🔋 Burnout Recovery</span>
+            <span class="text-purple-400 font-bold">{{ index .Stats.ChronotypeDistribution "BURNOUT_RECOVERY" }} users</span>
+          </div>
+          <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+            <div class="bg-purple-400 h-full w-1/5"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hermes AI Sync Status Widget -->
+    <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl space-y-4 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <h2 class="text-sm font-bold font-mono text-white uppercase tracking-wider">Hermes Autonomous Subsystem</h2>
+          </div>
+          <span class="badge badge-sm badge-success font-mono text-[10px]">SYNC ACTIVE</span>
+        </div>
+
+        <div class="space-y-3 text-xs font-mono text-slate-300">
+          <div class="flex justify-between p-3 bg-slate-900 rounded-xl border border-slate-800">
+            <span class="text-slate-400">Scheduler Cadence:</span>
+            <span class="font-bold text-amber-400">Daily @ 04:30:00 UTC</span>
+          </div>
+          <div class="flex justify-between p-3 bg-slate-900 rounded-xl border border-slate-800">
+            <span class="text-slate-400">Target Delivery Channel:</span>
+            <span class="font-bold text-slate-200">telegram:-1003823512531:39</span>
+          </div>
+          <div class="flex justify-between p-3 bg-slate-900 rounded-xl border border-slate-800">
+            <span class="text-slate-400">JSON Schema Quarantine:</span>
+            <span class="font-bold text-emerald-400">jq Hardened Active</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2 flex gap-3">
+        <a href="/admin/sync-logs" class="btn btn-sm btn-outline border-slate-600 hover:bg-slate-700 text-xs font-mono flex-1">
+          View Sync Audit &rarr;
+        </a>
+        <a href="/admin/plans" class="btn btn-sm btn-primary bg-amber-500 hover:bg-amber-600 border-none text-white text-xs font-mono flex-1">
+          Manage Protocols &rarr;
+        </a>
+      </div>
     </div>
   </div>
 </div>

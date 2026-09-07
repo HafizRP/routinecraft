@@ -1,0 +1,110 @@
+{{ define "title" }}Trader & Client Dossier: {{ .Dossier.User.FullName }}{{ end }}
+
+{{ define "content" }}
+<div class="space-y-6">
+  <!-- Header & Navigation -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-700 pb-4">
+    <div>
+      <div class="flex items-center gap-3">
+        <h1 class="text-xl font-bold font-mono text-white">{{ .Dossier.User.FullName }}</h1>
+        <span class="badge badge-sm {{ if .Dossier.User.IsActive }}badge-success{{ else }}badge-error{{ end }} font-mono text-xs">
+          {{ if .Dossier.User.IsActive }}ACTIVE{{ else }}SUSPENDED{{ end }}
+        </span>
+        <span class="badge badge-sm badge-warning font-mono text-xs">{{ .Dossier.User.Chronotype }}</span>
+      </div>
+      <p class="text-xs text-slate-400 font-mono mt-1">{{ .Dossier.User.Email }} &bull; ID: {{ .Dossier.User.ID }}</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <form action="/admin/users/{{ .Dossier.User.ID }}/toggle-status" method="POST">
+        <button type="submit" class="btn btn-sm btn-outline {{ if .Dossier.User.IsActive }}btn-error{{ else }}btn-success{{ end }} font-mono text-xs">
+          {{ if .Dossier.User.IsActive }}Suspend Account{{ else }}Reactivate Account{{ end }}
+        </button>
+      </form>
+      <a href="/admin/users" class="btn btn-sm btn-ghost font-mono text-xs text-slate-400">
+        &larr; Back to Directory
+      </a>
+    </div>
+  </div>
+
+  <!-- User Biometric Stats Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+    <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-1 font-mono">
+      <div class="text-xs text-slate-400">CURRENT STREAK</div>
+      <div class="text-2xl font-bold text-amber-400">🔥 {{ .Dossier.User.CurrentStreak }} Days</div>
+      <div class="text-[10px] text-slate-500">Max: {{ .Dossier.User.MaxStreak }} Days</div>
+    </div>
+    <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-1 font-mono">
+      <div class="text-xs text-slate-400">7-DAY SLEEP DEBT</div>
+      <div class="text-2xl font-bold text-orange-400">{{ .Dossier.SleepDebt.CumulativeSleepDebtHours }}h</div>
+      <div class="text-[10px] text-slate-500">Target baseline 8.0h</div>
+    </div>
+    <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-1 font-mono">
+      <div class="text-xs text-slate-400">SLEEP REGULARITY (SRI)</div>
+      <div class="text-2xl font-bold text-indigo-400">{{ .Dossier.SleepDebt.SleepRegularityIndex }}%</div>
+      <div class="text-[10px] text-slate-500">Goal: {{ .Dossier.User.TargetConsistencyPct }}%</div>
+    </div>
+    <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-1 font-mono">
+      <div class="text-xs text-slate-400">TOTAL LOGGED SESSIONS</div>
+      <div class="text-2xl font-bold text-white">{{ len .Dossier.RoutineLogs }}</div>
+      <div class="text-[10px] text-slate-500">Since {{ .Dossier.User.CreatedAt.Format "2006-01-02" }}</div>
+    </div>
+  </div>
+
+  <!-- Unlocked Badges Grid -->
+  <div class="bg-slate-800 border border-slate-700 p-6 rounded-xl space-y-3 font-mono">
+    <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+      <h2 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Unlocked Achievement Badges ({{ len .Dossier.Achievements }})</h2>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {{ if .Dossier.Achievements }}
+        {{ range .Dossier.Achievements }}
+        <div class="p-2.5 bg-slate-900 border border-amber-400/40 rounded-xl flex items-center gap-2 text-xs">
+          <span class="text-base">{{ .BadgeIcon }}</span>
+          <div>
+            <div class="font-bold text-amber-300">{{ .BadgeTitle }}</div>
+            <div class="text-[10px] text-slate-400">{{ .UnlockedAt.Format "06-01-02 15:04" }}</div>
+          </div>
+        </div>
+        {{ end }}
+      {{ else }}
+        <span class="text-xs text-slate-500">No milestone achievement badges unlocked yet.</span>
+      {{ end }}
+    </div>
+  </div>
+
+  <!-- Routine History Table -->
+  <div class="bg-slate-800 border border-slate-700 p-6 rounded-xl space-y-4 font-mono text-xs">
+    <h2 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Routine Logs History</h2>
+    <div class="overflow-x-auto">
+      <table class="table table-sm w-full">
+        <thead>
+          <tr class="text-slate-400 border-b border-slate-700">
+            <th>DATE</th>
+            <th>SCHEDULE</th>
+            <th class="text-right">DURATION</th>
+            <th class="text-right">SUNLIGHT</th>
+            <th class="text-center">QUALITY</th>
+            <th class="text-right">ALIGNMENT</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-700/60">
+          {{ if .Dossier.RoutineLogs }}
+            {{ range .Dossier.RoutineLogs }}
+            <tr class="hover:bg-slate-750">
+              <td class="font-bold text-white">{{ .LoggedAt.Format "2006-01-02" }}</td>
+              <td class="text-slate-400">{{ .BedTime.Format "15:04" }} &rarr; {{ .WakeTime.Format "15:04" }}</td>
+              <td class="text-right font-bold text-amber-400">{{ .SleepDurationHours }}h</td>
+              <td class="text-right">{{ .SunlightExposureMins }}m</td>
+              <td class="text-center">{{ .SleepQualityRating }}/10</td>
+              <td class="text-right font-bold text-indigo-400">{{ .AlignmentScore }}</td>
+            </tr>
+            {{ end }}
+          {{ else }}
+            <tr><td colspan="6" class="text-center py-4 text-slate-500">No routine logs found for this user.</td></tr>
+          {{ end }}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{{ end }}

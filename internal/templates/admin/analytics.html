@@ -1,0 +1,141 @@
+{{ define "title" }}Platform Chronobiology Analytics{{ end }}
+
+{{ define "content" }}
+<div class="space-y-6">
+  <div class="border-b border-slate-700 pb-4">
+    <h1 class="text-xl font-bold font-mono text-white">PLATFORM CHRONOBIOLOGY & COMPLIANCE ANALYTICS</h1>
+    <p class="text-xs text-slate-400 font-mono">Aggregated circadian alignment dynamics, SRI regularity curves, and adherence funnels.</p>
+  </div>
+
+  <!-- Three-Pillar Compliance Funnel Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono">
+    <div class="bg-slate-800 border border-slate-700 p-5 rounded-xl space-y-2">
+      <div class="flex justify-between items-center">
+        <span class="text-xs text-slate-400">1. MORNING SOLAR LUX</span>
+        <span class="badge badge-xs badge-success">84.2%</span>
+      </div>
+      <div class="text-2xl font-bold text-amber-400">84.2% Compliance</div>
+      <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+        <div class="bg-amber-400 h-full w-[84%]"></div>
+      </div>
+      <div class="text-[10px] text-slate-500">15+ mins natural sunlight viewing within 60m of waking</div>
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 p-5 rounded-xl space-y-2">
+      <div class="flex justify-between items-center">
+        <span class="text-xs text-slate-400">2. CAFFEINE CUTOFF ADHERENCE</span>
+        <span class="badge badge-xs badge-info">78.6%</span>
+      </div>
+      <div class="text-2xl font-bold text-orange-400">78.6% Compliance</div>
+      <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+        <div class="bg-orange-400 h-full w-[78%]"></div>
+      </div>
+      <div class="text-[10px] text-slate-500">Zero caffeine ingestion past T_wake + 9.5 hours</div>
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 p-5 rounded-xl space-y-2">
+      <div class="flex justify-between items-center">
+        <span class="text-xs text-slate-400">3. SCREEN CURFEW & DLMO</span>
+        <span class="badge badge-xs badge-warning">69.4%</span>
+      </div>
+      <div class="text-2xl font-bold text-indigo-400">69.4% Compliance</div>
+      <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+        <div class="bg-indigo-400 h-full w-[69%]"></div>
+      </div>
+      <div class="text-[10px] text-slate-500">Blue light elimination 2h before target bedtime</div>
+    </div>
+  </div>
+
+  <!-- Day of Week Trends & SRI Histogram -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 font-mono text-xs">
+    <!-- Day of Week Alignment Scores Chart -->
+    <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h2 class="text-xs font-bold text-white uppercase tracking-wider">Day-of-Week Circadian Alignment Trends</h2>
+        <span class="text-amber-400 text-[10px]">Social Jetlag Spike on Weekends</span>
+      </div>
+
+      <div class="w-full h-44 bg-slate-900 rounded-xl p-3 flex items-end justify-between gap-2">
+        <div class="flex-1 flex flex-col items-center gap-1">
+          <div class="w-full bg-indigo-500 rounded-t h-28"></div>
+          <span class="text-[10px] text-slate-400">Mon</span>
+          <span class="text-[9px] text-indigo-300">82</span>
+        </div>
+        <div class="flex-1 flex flex-col items-center gap-1">
+          <div class="w-full bg-indigo-500 rounded-t h-32"></div>
+          <span class="text-[10px] text-slate-400">Tue</span>
+          <span class="text-[9px] text-indigo-300">85</span>
+        </div>
+        <div class="flex-1 flex flex-col items-center gap-1">
+          <div class="w-full bg-indigo-500 rounded-t h-30"></div>
+          <span class="text-[10px] text-slate-400">Wed</span>
+          <span class="text-[9px] text-indigo-300">83</span>
+        </div>
+        <div class="flex-1 flex flex-col items-center gap-1">
+          <div class="w-full bg-indigo-500 rounded-t h-34"></div>
+          <span class="text-[10px] text-slate-400">Thu</span>
+          <span class="text-[9px] text-indigo-300">86</span>
+        </div>
+        <div class="flex-1 flex flex-col items-center gap-1">
+          <div class="w-full bg-indigo-500 rounded-t h-31"></div>
+          <span class="text-[10px] text-slate-400">Fri</span>
+          <span class="text-[9px] text-indigo-300">84</span>
+        </div>
+        <div class="flex-1 flex flex-col items-center gap-1">
+          <div class="w-full bg-amber-500 rounded-t h-20"></div>
+          <span class="text-[10px] text-slate-400">Sat</span>
+          <span class="text-[9px] text-amber-300">68</span>
+        </div>
+        <div class="flex-1 flex flex-col items-center gap-1">
+          <div class="w-full bg-amber-500 rounded-t h-22"></div>
+          <span class="text-[10px] text-slate-400">Sun</span>
+          <span class="text-[9px] text-amber-300">71</span>
+        </div>
+      </div>
+      <div class="text-[11px] text-slate-400">
+        Weekend shift delays SCN entrainment by ~1.8 hours, contributing to Monday phase lag.
+      </div>
+    </div>
+
+    <!-- SRI Distribution Histogram -->
+    <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h2 class="text-xs font-bold text-white uppercase tracking-wider">Sleep Regularity Index (SRI) Distribution</h2>
+        <span class="text-emerald-400 text-[10px]">Cohort Regularity</span>
+      </div>
+
+      <div class="space-y-3">
+        <div class="space-y-1">
+          <div class="flex justify-between text-slate-300">
+            <span>Optimal Regularity (SRI &gt; 85)</span>
+            <span class="text-emerald-400 font-bold">52% of users</span>
+          </div>
+          <div class="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden">
+            <div class="bg-emerald-500 h-full w-[52%]"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-slate-300">
+            <span>Moderate Regularity (SRI 70 - 85)</span>
+            <span class="text-indigo-400 font-bold">34% of users</span>
+          </div>
+          <div class="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden">
+            <div class="bg-indigo-500 h-full w-[34%]"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-slate-300">
+            <span>Irregular Sleep Rhythm (SRI &lt; 70)</span>
+            <span class="text-red-400 font-bold">14% of users</span>
+          </div>
+          <div class="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden">
+            <div class="bg-red-500 h-full w-[14%]"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ end }}

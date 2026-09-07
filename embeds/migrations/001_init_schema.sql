@@ -31,12 +31,25 @@ CREATE TABLE IF NOT EXISTS routine_logs (
     sleep_duration_hours NUMERIC(4,2) NOT NULL CHECK (sleep_duration_hours >= 1.0 AND sleep_duration_hours <= 18.0),
     sunlight_exposure_mins INT DEFAULT 15 CHECK (sunlight_exposure_mins >= 0 AND sunlight_exposure_mins <= 240),
     sleep_quality_rating INT CHECK (sleep_quality_rating >= 1 AND sleep_quality_rating <= 10),
+    energy_rating INT DEFAULT 7 CHECK (energy_rating >= 1 AND energy_rating <= 10),
     alignment_score NUMERIC(4,1) NOT NULL CHECK (alignment_score >= 0.0 AND alignment_score <= 100.0),
     alignment_category VARCHAR(30) NOT NULL,
     notes TEXT,
     logged_at TIMESTAMPTZ DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_routine_logs_user_logged ON routine_logs(user_id, logged_at DESC);
+
+-- Chrono-pharmacology caffeine ingestion tracking
+CREATE TABLE IF NOT EXISTS caffeine_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    beverage_name VARCHAR(100) NOT NULL,
+    caffeine_amount_mg INT NOT NULL CHECK (caffeine_amount_mg >= 0 AND caffeine_amount_mg <= 1000),
+    consumed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    estimated_bedtime_residual_mg NUMERIC(5,1) DEFAULT 0.0,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_caffeine_logs_user_consumed ON caffeine_logs(user_id, consumed_at DESC);
 
 -- Daily circadian recommendations per chronotype category
 CREATE TABLE IF NOT EXISTS daily_circadian_plans (
@@ -55,7 +68,7 @@ CREATE TABLE IF NOT EXISTS daily_circadian_plans (
 );
 CREATE INDEX IF NOT EXISTS idx_circadian_plans_cat_date ON daily_circadian_plans(chronotype, plan_date DESC);
 
--- User daily compliance & habit progress (with 8-glass water counter)
+-- User daily compliance & habit progress (with 8-glass water counter & NSDR)
 CREATE TABLE IF NOT EXISTS user_daily_progress (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES users(id) ON DELETE CASCADE,
@@ -63,6 +76,7 @@ CREATE TABLE IF NOT EXISTS user_daily_progress (
     progress_date DATE NOT NULL,
     protocols_completed JSONB DEFAULT '[]'::jsonb,
     evening_winddown_completed BOOLEAN DEFAULT FALSE,
+    nsdr_completed BOOLEAN DEFAULT FALSE,
     water_glasses_count INT DEFAULT 0 CHECK (water_glasses_count >= 0 AND water_glasses_count <= 20),
     water_intake_liters NUMERIC(3,1) DEFAULT 0,
     created_at TIMESTAMPTZ DEFAULT NOW(),

@@ -1,0 +1,143 @@
+{{ define "title" }}Milestone Gamification Trophy Room{{ end }}
+
+{{ define "content" }}
+<div class="space-y-8">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-100 pb-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+        <span>🏆</span> Circadian Mastery Trophy Room
+      </h1>
+      <p class="text-xs text-slate-500">12 neuroscience-based milestone achievement badges celebrating biological consistency.</p>
+    </div>
+    <div class="text-xs font-mono font-bold bg-amber-100 text-amber-900 px-3 py-1.5 rounded-full self-start sm:self-auto">
+      UNLOCKED: {{ len .Achievements }} / 12 BADGES
+    </div>
+  </div>
+
+  <!-- 12 Badges Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <!-- Helper Map in Go for Unlocked Check -->
+    {{ $unlockedCodes := .UnlockedMap }}
+
+    <!-- 1. FIRST_DAWN -->
+    <div class="glass-card p-5 rounded-2xl border {{ if index $unlockedCodes "FIRST_DAWN" }}border-amber-400 bg-amber-50/50 shadow-md ring-2 ring-amber-300/50{{ else }}border-slate-200 opacity-60 grayscale{{ end }} space-y-2">
+      <div class="text-2xl">🌅</div>
+      <div class="font-bold text-sm text-slate-900">First Dawn</div>
+      <p class="text-xs text-slate-600">Logged your first complete sleep and solar light routine.</p>
+      <div class="text-[10px] font-mono font-bold {{ if index $unlockedCodes "FIRST_DAWN" }}text-emerald-700{{ else }}text-slate-400{{ end }}">
+        {{ if index $unlockedCodes "FIRST_DAWN" }}✓ UNLOCKED{{ else }}LOCKED (1 routine required){{ end }}
+      </div>
+    </div>
+
+    <!-- 2. SOLAR_STREAK_7 -->
+    <div class="glass-card p-5 rounded-2xl border {{ if index $unlockedCodes "SOLAR_STREAK_7" }}border-amber-400 bg-amber-50/50 shadow-md ring-2 ring-amber-300/50{{ else }}border-slate-200 opacity-60 grayscale{{ end }} space-y-2">
+      <div class="text-2xl">🔥</div>
+      <div class="font-bold text-sm text-slate-900">Solar Streak (7 Days)</div>
+      <p class="text-xs text-slate-600">Maintained a 7-day consecutive routine logging streak.</p>
+      <div class="text-[10px] font-mono font-bold {{ if index $unlockedCodes "SOLAR_STREAK_7" }}text-emerald-700{{ else }}text-slate-400{{ end }}">
+        {{ if index $unlockedCodes "SOLAR_STREAK_7" }}✓ UNLOCKED{{ else }}LOCKED (7-day streak required){{ end }}
+      </div>
+    </div>
+
+    <!-- 3. SOLAR_STREAK_30 -->
+    <div class="glass-card p-5 rounded-2xl border {{ if index $unlockedCodes "SOLAR_STREAK_30" }}border-amber-400 bg-amber-50/50 shadow-md ring-2 ring-amber-300/50{{ else }}border-slate-200 opacity-60 grayscale{{ end }} space-y-2">
+      <div class="text-2xl">☀️</div>
+      <div class="font-bold text-sm text-slate-900">Solar Master (30 Days)</div>
+      <p class="text-xs text-slate-600">30 days of unbroken circadian self-synchronization discipline.</p>
+      <div class="text-[10px] font-mono font-bold {{ if index $unlockedCodes "SOLAR_STREAK_30" }}text-emerald-700{{ else }}text-slate-400{{ end }}">
+        {{ if index $unlockedCodes "SOLAR_STREAK_30" }}✓ UNLOCKED{{ else }}LOCKED (30-day streak required){{ end }}
+      </div>
+    </div>
+
+    <!-- 4. ADENOSINE_DEFENDER -->
+    <div class="glass-card p-5 rounded-2xl border {{ if index $unlockedCodes "ADENOSINE_DEFENDER" }}border-amber-400 bg-amber-50/50 shadow-md ring-2 ring-amber-300/50{{ else }}border-slate-200 opacity-60 grayscale{{ end }} space-y-2">
+      <div class="text-2xl">☕</div>
+      <div class="font-bold text-sm text-slate-900">Adenosine Defender</div>
+      <p class="text-xs text-slate-600">Zero caffeine consumed past cutoff for 5 consecutive days.</p>
+      <div class="text-[10px] font-mono font-bold {{ if index $unlockedCodes "ADENOSINE_DEFENDER" }}text-emerald-700{{ else }}text-slate-400{{ end }}">
+        {{ if index $unlockedCodes "ADENOSINE_DEFENDER" }}✓ UNLOCKED{{ else }}LOCKED (5 cutoff days required){{ end }}
+      </div>
+    </div>
+
+    <!-- 5. SCREEN_CURFEW_HERO -->
+    <div class="glass-card p-5 rounded-2xl border {{ if index $unlockedCodes "SCREEN_CURFEW_HERO" }}border-amber-400 bg-amber-50/50 shadow-md ring-2 ring-amber-300/50{{ else }}border-slate-200 opacity-60 grayscale{{ end }} space-y-2">
+      <div class="text-2xl">📱</div>
+      <div class="font-bold text-sm text-slate-900">Screen Curfew Hero</div>
+      <p class="text-xs text-slate-600">Screen curfew respected for 7 consecutive evenings.</p>
+      <div class="text-[10px] font-mono font-bold {{ if index $unlockedCodes "SCREEN_CURFEW_HERO" }}text-emerald-700{{ else }}text-slate-400{{ end }}">
+        {{ if index $unlockedCodes "SCREEN_CURFEW_HERO" }}✓ UNLOCKED{{ else }}LOCKED (7 evenings required){{ end }}
+      </div>
+    </div>
+
+    <!-- 6. DEEP_REST_CHAMPION -->
+    <div class="glass-card p-5 rounded-2xl border {{ if index $unlockedCodes "DEEP_REST_CHAMPION" }}border-amber-400 bg-amber-50/50 shadow-md ring-2 ring-amber-300/50{{ else }}border-slate-200 opacity-60 grayscale{{ end }} space-y-2">
+      <div class="text-2xl">🌙</div>
+      <div class="font-bold text-sm text-slate-900">Deep Rest Champion</div>
+      <p class="text-xs text-slate-600">3 consecutive nights &gt;= 8.0h sleep with quality rating &gt;= 8.</p>
+      <div class="text-[10px] font-mono font-bold {{ if index $unlockedCodes "DEEP_REST_CHAMPION" }}text-emerald-700{{ else }}text-slate-400{{ end }}">
+        {{ if index $unlockedCodes "DEEP_REST_CHAMPION" }}✓ UNLOCKED{{ else }}LOCKED (3 high-rest nights required){{ end }}
+      </div>
+    </div>
+
+    <!-- 7. HALFWAY_HERO -->
+    <div class="glass-card p-5 rounded-2xl border {{ if index $unlockedCodes "HALFWAY_HERO" }}border-amber-400 bg-amber-50/50 shadow-md ring-2 ring-amber-300/50{{ else }}border-slate-200 opacity-60 grayscale{{ end }} space-y-2">
+      <div class="text-2xl">🎯</div>
+      <div class="font-bold text-sm text-slate-900">Halfway Hero</div>
+      <p class="text-xs text-slate-600">Closed 50% of the gap towards your target consistency goal.</p>
+      <div class="text-[10px] font-mono font-bold {{ if index $unlockedCodes "HALFWAY_HERO" }}text-emerald-700{{ else }}text-slate-400{{ end }}">
+        {{ if index $unlockedCodes "HALFWAY_HERO" }}✓ UNLOCKED{{ else }}LOCKED (50% goal gap required){{ end }}
+      </div>
+    </div>
+
+    <!-- 8. PEAK_CIRCADIAN -->
+    <div class="glass-card p-5 rounded-2xl border {{ if index $unlockedCodes "PEAK_CIRCADIAN" }}border-amber-400 bg-amber-50/50 shadow-md ring-2 ring-amber-300/50{{ else }}border-slate-200 opacity-60 grayscale{{ end }} space-y-2">
+      <div class="text-2xl">⚡</div>
+      <div class="font-bold text-sm text-slate-900">Peak Circadian Flow</div>
+      <p class="text-xs text-slate-600">Attained a Circadian Alignment Index of 90 or higher.</p>
+      <div class="text-[10px] font-mono font-bold {{ if index $unlockedCodes "PEAK_CIRCADIAN" }}text-emerald-700{{ else }}text-slate-400{{ end }}">
+        {{ if index $unlockedCodes "PEAK_CIRCADIAN" }}✓ UNLOCKED{{ else }}LOCKED (Score &gt;= 90 required){{ end }}
+      </div>
+    </div>
+
+    <!-- 9. HYDRATION_MASTER -->
+    <div class="glass-card p-5 rounded-2xl border {{ if index $unlockedCodes "HYDRATION_MASTER" }}border-amber-400 bg-amber-50/50 shadow-md ring-2 ring-amber-300/50{{ else }}border-slate-200 opacity-60 grayscale{{ end }} space-y-2">
+      <div class="text-2xl">💧</div>
+      <div class="font-bold text-sm text-slate-900">Hydration Master</div>
+      <p class="text-xs text-slate-600">Drank 8 glasses of water daily for 7 consecutive days.</p>
+      <div class="text-[10px] font-mono font-bold {{ if index $unlockedCodes "HYDRATION_MASTER" }}text-emerald-700{{ else }}text-slate-400{{ end }}">
+        {{ if index $unlockedCodes "HYDRATION_MASTER" }}✓ UNLOCKED{{ else }}LOCKED (7 hydration days required){{ end }}
+      </div>
+    </div>
+
+    <!-- 10. NSDR_CALIBRATED -->
+    <div class="glass-card p-5 rounded-2xl border {{ if index $unlockedCodes "NSDR_CALIBRATED" }}border-amber-400 bg-amber-50/50 shadow-md ring-2 ring-amber-300/50{{ else }}border-slate-200 opacity-60 grayscale{{ end }} space-y-2">
+      <div class="text-2xl">🧘</div>
+      <div class="font-bold text-sm text-slate-900">NSDR Calibrated</div>
+      <p class="text-xs text-slate-600">Completed 5 Non-Sleep Deep Rest or Yoga Nidra resets.</p>
+      <div class="text-[10px] font-mono font-bold {{ if index $unlockedCodes "NSDR_CALIBRATED" }}text-emerald-700{{ else }}text-slate-400{{ end }}">
+        {{ if index $unlockedCodes "NSDR_CALIBRATED" }}✓ UNLOCKED{{ else }}LOCKED (5 NSDR sessions required){{ end }}
+      </div>
+    </div>
+
+    <!-- 11. WEATHER_ADAPTER -->
+    <div class="glass-card p-5 rounded-2xl border {{ if index $unlockedCodes "WEATHER_ADAPTER" }}border-amber-400 bg-amber-50/50 shadow-md ring-2 ring-amber-300/50{{ else }}border-slate-200 opacity-60 grayscale{{ end }} space-y-2">
+      <div class="text-2xl">🌧️</div>
+      <div class="font-bold text-sm text-slate-900">Weather Adapter</div>
+      <p class="text-xs text-slate-600">Swapped and completed an indoor light box substitution.</p>
+      <div class="text-[10px] font-mono font-bold {{ if index $unlockedCodes "WEATHER_ADAPTER" }}text-emerald-700{{ else }}text-slate-400{{ end }}">
+        {{ if index $unlockedCodes "WEATHER_ADAPTER" }}✓ UNLOCKED{{ else }}LOCKED (1 weather swap required){{ end }}
+      </div>
+    </div>
+
+    <!-- 12. CIRCADIAN_SOVEREIGN -->
+    <div class="glass-card p-5 rounded-2xl border {{ if index $unlockedCodes "CIRCADIAN_SOVEREIGN" }}border-amber-400 bg-amber-50/50 shadow-md ring-2 ring-amber-300/50{{ else }}border-slate-200 opacity-60 grayscale{{ end }} space-y-2">
+      <div class="text-2xl">👑</div>
+      <div class="font-bold text-sm text-slate-900">Circadian Sovereign</div>
+      <p class="text-xs text-slate-600">Maintained a Sleep Regularity Index (SRI) &gt;= 85 for 14 days.</p>
+      <div class="text-[10px] font-mono font-bold {{ if index $unlockedCodes "CIRCADIAN_SOVEREIGN" }}text-emerald-700{{ else }}text-slate-400{{ end }}">
+        {{ if index $unlockedCodes "CIRCADIAN_SOVEREIGN" }}✓ UNLOCKED{{ else }}LOCKED (14 days SRI &gt;= 85 required){{ end }}
+      </div>
+    </div>
+  </div>
+</div>
+{{ end }}

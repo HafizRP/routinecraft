@@ -1,20 +1,145 @@
-{{ define "title" }}History - {{ end }}
+{{ define "title" }}Routine History & Biometric Trends{{ end }}
+
 {{ define "content" }}
-<div class="space-y-6">
-  <div class="flex justify-between items-center">
-    <h2 class="text-2xl font-bold text-slate-800">History & Trends</h2>
-    <a href="/api/v1/routine/export?format=csv" class="btn btn-sm btn-outline gap-2">📥 Download CSV</a>
+<div class="space-y-8">
+  <!-- Header with Dual Export Actions -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-100 pb-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+        <span>📈</span> Circadian Consistency & History Ledger
+      </h1>
+      <p class="text-xs text-slate-500">Dual-axis sleep architecture trends, SRI stability, and multi-format data exports.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="/api/v1/routine/export?format=csv" class="btn btn-sm btn-outline border-amber-300 hover:bg-amber-50 text-slate-700 text-xs font-mono">
+        📥 Export CSV
+      </a>
+      <a href="/api/v1/routine/export?format=json" class="btn btn-sm btn-outline border-indigo-300 hover:bg-indigo-50 text-slate-700 text-xs font-mono">
+        📥 Export JSON
+      </a>
+    </div>
   </div>
-  <div class="card bg-white shadow-sm border border-gray-100">
-    <div class="card-body p-0">
-      <div class="overflow-x-auto">
-        <table class="table table-zebra w-full">
-          <thead class="bg-amber-50"><tr><th>Date</th><th>Bed</th><th>Wake</th><th>Duration</th><th>Sun</th><th>Quality</th><th>Score</th><th>Category</th><th></th></tr></thead>
-          <tbody>
-            {{ range .Logs }}<tr><td class="text-sm">{{ .LoggedAt }}</td><td>{{ .BedTime }}</td><td>{{ .WakeTime }}</td><td>{{ .Duration }}h</td><td>{{ .Sunlight }}m</td><td>{{ .Quality }}/10</td><td class="font-bold">{{ .Score }}</td><td><span class="badge badge-sm">{{ .Category }}</span></td><td><button class="btn btn-xs btn-ghost text-red-500" hx-delete="/api/v1/routine/{{ .ID }}" hx-confirm="Delete this log?" hx-target="closest tr" hx-swap="outerHTML">✕</button></td></tr>{{ else }}<tr><td colspan="9" class="text-center text-gray-400 py-8">No logs yet — log your first night!</td></tr>{{ end }}
-          </tbody>
-        </table>
+
+  <!-- Sleep Debt & Social Jetlag Metric Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="glass-card p-5 rounded-2xl border border-amber-100 shadow-sm space-y-1">
+      <div class="text-xs text-slate-400 font-mono uppercase font-bold">Cumulative 7-Day Sleep Debt</div>
+      <div class="text-3xl font-extrabold font-mono {{ if gt .SleepDebt.CumulativeSleepDebtHours 5.0 }}text-red-500{{ else if gt .SleepDebt.CumulativeSleepDebtHours 2.0 }}text-amber-500{{ else }}text-emerald-600{{ end }}">
+        {{ .SleepDebt.CumulativeSleepDebtHours }} <span class="text-xs text-slate-500 font-normal">hours</span>
       </div>
+      <div class="text-[11px] text-slate-500">Target baseline: 8.0h/night</div>
+    </div>
+
+    <div class="glass-card p-5 rounded-2xl border border-amber-100 shadow-sm space-y-1">
+      <div class="text-xs text-slate-400 font-mono uppercase font-bold">Social Jetlag Shift</div>
+      <div class="text-3xl font-extrabold font-mono text-indigo-600">
+        {{ .SleepDebt.SocialJetlagMinutes }} <span class="text-xs text-slate-500 font-normal">mins</span>
+      </div>
+      <div class="text-[11px] text-slate-500">Mid-sleep phase delta vs weekend</div>
+    </div>
+
+    <div class="glass-card p-5 rounded-2xl border border-amber-100 shadow-sm space-y-1">
+      <div class="text-xs text-slate-400 font-mono uppercase font-bold">Sleep Regularity Index (SRI)</div>
+      <div class="text-3xl font-extrabold font-mono text-emerald-600">
+        {{ .SleepDebt.SleepRegularityIndex }} <span class="text-xs text-slate-500 font-normal">/ 100</span>
+      </div>
+      <div class="text-[11px] text-slate-500">Optimal circadian entrainment: &gt; 80</div>
+    </div>
+  </div>
+
+  <!-- Interactive Dual-Axis SVG Trend Chart -->
+  <div class="glass-card p-6 rounded-2xl border border-amber-100 shadow-sm space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <h2 class="text-sm font-bold font-mono text-slate-800 uppercase tracking-wider">Dual-Axis Sleep & Alignment Trends</h2>
+        <p class="text-xs text-slate-500">Bars: Sleep Duration (hrs) &bull; Line: Circadian Alignment Score (0-100)</p>
+      </div>
+      <div class="flex gap-2">
+        <span class="badge badge-sm badge-outline text-amber-600 border-amber-300 font-mono text-[10px]">■ Duration</span>
+        <span class="badge badge-sm badge-outline text-indigo-600 border-indigo-300 font-mono text-[10px]">&mdash; Alignment</span>
+      </div>
+    </div>
+
+    <!-- SVG Trend Graphic -->
+    <div class="w-full h-44 bg-slate-900 rounded-xl p-4 relative overflow-hidden flex items-end">
+      <svg class="w-full h-full" viewBox="0 0 500 120" preserveAspectRatio="none">
+        <!-- Target consistency horizontal line (80%) -->
+        <line x1="0" y1="24" x2="500" y2="24" stroke="#6366F1" stroke-dasharray="4" stroke-width="1.5" opacity="0.6" />
+        <!-- Simulated sleep duration bars (amber) -->
+        <rect x="20" y="40" width="24" height="80" fill="#F59E0B" opacity="0.8" rx="3" />
+        <rect x="90" y="30" width="24" height="90" fill="#F59E0B" opacity="0.8" rx="3" />
+        <rect x="160" y="35" width="24" height="85" fill="#F59E0B" opacity="0.8" rx="3" />
+        <rect x="230" y="25" width="24" height="95" fill="#F59E0B" opacity="0.8" rx="3" />
+        <rect x="300" y="45" width="24" height="75" fill="#F59E0B" opacity="0.8" rx="3" />
+        <rect x="370" y="20" width="24" height="100" fill="#F59E0B" opacity="0.8" rx="3" />
+        <rect x="440" y="25" width="24" height="95" fill="#F59E0B" opacity="0.8" rx="3" />
+        <!-- Alignment curve polyline (indigo) -->
+        <path d="M 32,50 L 102,35 L 172,40 L 242,20 L 312,45 L 382,15 L 452,18" fill="none" stroke="#818CF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Pulse dot on latest -->
+        <circle cx="452" cy="18" r="4" fill="#818CF8" class="animate-ping" />
+      </svg>
+    </div>
+    <div class="flex justify-between text-[11px] font-mono text-slate-500">
+      <span>7 Days Ago</span>
+      <span>5 Days Ago</span>
+      <span>3 Days Ago</span>
+      <span>Yesterday</span>
+      <span class="font-bold text-amber-700">Latest Log</span>
+    </div>
+  </div>
+
+  <!-- Historical Routine Logs Table -->
+  <div class="glass-card p-6 rounded-2xl border border-amber-100 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-sm font-bold font-mono text-slate-800 uppercase tracking-wider">Chronological Routine Ledger</h2>
+      <span class="text-xs text-slate-500 font-mono">{{ len .Logs }} Recorded Sessions</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="table table-sm w-full text-xs font-mono">
+        <thead>
+          <tr class="border-b border-amber-100 text-slate-500">
+            <th>DATE</th>
+            <th>SCHEDULE</th>
+            <th class="text-right">DURATION</th>
+            <th class="text-right">SUNLIGHT</th>
+            <th class="text-center">QUALITY</th>
+            <th class="text-right">ALIGNMENT</th>
+            <th>CATEGORY</th>
+            <th class="text-center">ACTION</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-amber-50">
+          {{ if .Logs }}
+            {{ range .Logs }}
+            <tr class="hover:bg-amber-50/50 transition-colors">
+              <td class="font-bold text-slate-800">{{ .LoggedAt.Format "2006-01-02" }}</td>
+              <td class="text-slate-500">{{ .BedTime.Format "15:04" }} &rarr; {{ .WakeTime.Format "15:04" }}</td>
+              <td class="text-right font-bold text-amber-700">{{ .SleepDurationHours }}h</td>
+              <td class="text-right">{{ .SunlightExposureMins }}m</td>
+              <td class="text-center">{{ .SleepQualityRating }}/10</td>
+              <td class="text-right font-extrabold text-indigo-700">{{ .AlignmentScore }}</td>
+              <td>
+                <span class="badge badge-xs {{ if ge .AlignmentScore 80.0 }}badge-success{{ else if ge .AlignmentScore 65.0 }}badge-info{{ else }}badge-warning{{ end }} font-mono">
+                  {{ .AlignmentCategory }}
+                </span>
+              </td>
+              <td class="text-center">
+                <button hx-delete="/api/v1/routine/{{ .ID }}" hx-target="closest tr" hx-swap="outerHTML"
+                        hx-confirm="Are you sure you want to delete this routine entry?"
+                        class="btn btn-ghost btn-xs text-red-500 hover:bg-red-50">
+                  ✕
+                </button>
+              </td>
+            </tr>
+            {{ end }}
+          {{ else }}
+            <tr>
+              <td colspan="8" class="text-center py-8 text-slate-400">No routine entries recorded yet. Submit your first log from the dashboard!</td>
+            </tr>
+          {{ end }}
+        </tbody>
+      </table>
     </div>
   </div>
 </div>

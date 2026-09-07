@@ -1,29 +1,183 @@
-{{ define "title" }}Profile - {{ end }}
+{{ define "title" }}Profile, MEQ Diagnostic & Security{{ end }}
+
 {{ define "content" }}
-<div class="space-y-6 max-w-2xl mx-auto">
-  <h2 class="text-2xl font-bold text-slate-800">Profile & Preferences</h2>
-  <div class="card bg-white shadow-sm border border-gray-100">
-    <div class="card-body">
-      <div class="flex items-center gap-4 mb-4">
-        <div class="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center text-2xl">{{ slice .User.FullName 0 1 }}</div>
-        <div><h3 class="font-bold">{{ .User.FullName }}</h3><p class="text-sm text-gray-500">{{ .User.Email }}</p><span class="badge badge-sm">{{ .User.Chronotype }}</span></div>
+<div class="max-w-4xl mx-auto space-y-8">
+  <div class="border-b border-amber-100 pb-4">
+    <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+      <span>⚙️</span> Biometric Profile & MEQ Diagnostic
+    </h1>
+    <p class="text-xs text-slate-500">Fine-tune your chronobiology settings, determine your true MEQ chronotype, and update credentials.</p>
+  </div>
+
+  <!-- Profile & Chronotype Settings -->
+  <div class="glass-card p-6 sm:p-8 rounded-2xl border border-amber-200/70 bg-white/90 shadow-sm space-y-6">
+    <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+      <span>🌅</span> Chronobiology Calibration
+    </h2>
+
+    <form action="/api/v1/user/profile" method="POST" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+          <input type="text" name="full_name" value="{{ .User.FullName }}" class="input input-bordered w-full text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address (Read-only)</label>
+          <input type="email" value="{{ .User.Email }}" disabled class="input input-bordered w-full text-sm bg-slate-50 text-slate-500 font-mono" />
+        </div>
       </div>
-      <form hx-post="/api/v1/auth/change-password" hx-swap="innerHTML" hx-target="#pw-result" class="space-y-3 border-t pt-4">
-        <h4 class="font-semibold">Change Password</h4>
-        <input type="password" name="current_password" placeholder="Current password" class="input input-bordered w-full" required />
-        <input type="password" name="new_password" placeholder="New password (min 8)" class="input input-bordered w-full" required />
-        <button type="submit" class="btn btn-warning w-full">Update Password</button>
-        <div id="pw-result" class="text-sm"></div>
-      </form>
-      <div class="divider"></div>
-      <div class="form-control"><label class="label"><span class="label-text">Chronotype</span></label><span class="badge badge-warning">{{ .User.Chronotype }}</span><span class="text-xs text-gray-400 ml-2">Edit in admin or contact support</span></div>
-      <div class="grid grid-cols-2 gap-3 text-sm mt-4">
-        <div class="p-3 bg-amber-50 rounded-xl text-center"><div class="font-bold text-amber-600">{{ .User.CurrentStreak }}</div><div class="text-xs">Current Streak</div></div>
-        <div class="p-3 bg-indigo-50 rounded-xl text-center"><div class="font-bold text-indigo-600">{{ .User.MaxStreak }}</div><div class="text-xs">Best Streak</div></div>
+
+      <!-- Chronotype Selector Chips -->
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-2">Active Biological Chronotype</label>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-amber-200 cursor-pointer hover:bg-amber-50 has-[:checked]:bg-amber-100 has-[:checked]:border-amber-400">
+            <input type="radio" name="chronotype" value="STANDARD_DIURNAL" {{ if eq .User.Chronotype "STANDARD_DIURNAL" }}checked{{ end }} class="radio radio-xs radio-warning" />
+            <span class="font-bold">☀️ Standard</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-amber-200 cursor-pointer hover:bg-amber-50 has-[:checked]:bg-amber-100 has-[:checked]:border-amber-400">
+            <input type="radio" name="chronotype" value="EARLY_LARK" {{ if eq .User.Chronotype "EARLY_LARK" }}checked{{ end }} class="radio radio-xs radio-warning" />
+            <span class="font-bold">🌅 Early Lark</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-amber-200 cursor-pointer hover:bg-amber-50 has-[:checked]:bg-amber-100 has-[:checked]:border-amber-400">
+            <input type="radio" name="chronotype" value="LATE_OWL" {{ if eq .User.Chronotype "LATE_OWL" }}checked{{ end }} class="radio radio-xs radio-warning" />
+            <span class="font-bold">🦉 Late Owl</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-amber-200 cursor-pointer hover:bg-amber-50 has-[:checked]:bg-amber-100 has-[:checked]:border-amber-400">
+            <input type="radio" name="chronotype" value="SHIFT_WORKER" {{ if eq .User.Chronotype "SHIFT_WORKER" }}checked{{ end }} class="radio radio-xs radio-warning" />
+            <span class="font-bold">🔄 Shift Worker</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-amber-200 cursor-pointer hover:bg-amber-50 has-[:checked]:bg-amber-100 has-[:checked]:border-amber-400">
+            <input type="radio" name="chronotype" value="BURNOUT_RECOVERY" {{ if eq .User.Chronotype "BURNOUT_RECOVERY" }}checked{{ end }} class="radio radio-xs radio-warning" />
+            <span class="font-bold">🔋 Adrenal Reset</span>
+          </label>
+        </div>
       </div>
-      <div class="divider"></div>
-      <form action="/api/v1/auth/logout" method="POST" onsubmit="localStorage.clear()"><button type="submit" class="btn btn-error btn-outline w-full">Sign Out</button></form>
+
+      <!-- Schedule & Consistency Targets -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-amber-100 pt-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Typical Wake Time</label>
+          <input type="time" name="typical_wake_time" value="{{ slice .User.TypicalWakeTime 0 5 }}" class="input input-bordered w-full font-mono text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Typical Bedtime</label>
+          <input type="time" name="typical_bed_time" value="{{ slice .User.TypicalBedTime 0 5 }}" class="input input-bordered w-full font-mono text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+            <span>Baseline Consistency: <span class="font-mono text-amber-700">{{ .User.StartingConsistencyPct }}%</span></span>
+          </div>
+          <input type="range" name="starting_consistency_pct" min="20" max="100" value="{{ .User.StartingConsistencyPct }}" class="range range-xs range-warning" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+            <span>Target Goal: <span class="font-mono text-indigo-700">{{ .User.TargetConsistencyPct }}%</span></span>
+          </div>
+          <input type="range" name="target_consistency_pct" min="50" max="100" value="{{ .User.TargetConsistencyPct }}" class="range range-xs range-primary" />
+        </div>
+      </div>
+
+      <!-- Daily Habits Checklist -->
+      <div class="border-t border-amber-100 pt-4 space-y-2">
+        <label class="block text-xs font-semibold text-slate-700">Daily Circadian Anchors Checklist</label>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+          <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" checked class="checkbox checkbox-xs checkbox-warning" /> Morning Lux</label>
+          <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" checked class="checkbox checkbox-xs checkbox-warning" /> 90m Caffeine Delay</label>
+          <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" checked class="checkbox checkbox-xs checkbox-warning" /> Midday Sun Walk</label>
+          <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" checked class="checkbox checkbox-xs checkbox-warning" /> Late Workout Curfew</label>
+          <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" checked class="checkbox checkbox-xs checkbox-warning" /> Screen Curfew</label>
+          <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" checked class="checkbox checkbox-xs checkbox-warning" /> 19°C Bedroom Temp</label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-sm btn-primary bg-amber-500 hover:bg-amber-600 border-none text-white font-bold">
+        Save Biometric Settings
+      </button>
+    </form>
+  </div>
+
+  <!-- MEQ Diagnostic Mini-Quiz -->
+  <div class="glass-card p-6 sm:p-8 rounded-2xl border border-indigo-100 shadow-sm space-y-4">
+    <div class="flex items-center justify-between border-b border-indigo-100 pb-3">
+      <div>
+        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span>📋</span> Morningness-Eveningness Questionnaire (MEQ) Mini-Quiz
+        </h2>
+        <p class="text-xs text-slate-500">5-question clinical assessment to determine your true biological chronotype.</p>
+      </div>
+      <span class="badge badge-sm badge-outline text-indigo-600 border-indigo-200 font-mono text-xs">HORNE-ÖSTBERG</span>
+    </div>
+
+    <div class="space-y-4 text-xs">
+      <div class="p-3 bg-slate-50 rounded-xl space-y-1.5">
+        <div class="font-bold text-slate-800">1. Considering only your "feeling best" rhythm, what time would you get up if entirely free?</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+          <button type="button" onclick="recordMEQ(5)" class="btn btn-xs btn-outline">05:00 - 06:30 (5 pts)</button>
+          <button type="button" onclick="recordMEQ(4)" class="btn btn-xs btn-outline">06:30 - 07:45 (4 pts)</button>
+          <button type="button" onclick="recordMEQ(3)" class="btn btn-xs btn-outline">07:45 - 09:45 (3 pts)</button>
+          <button type="button" onclick="recordMEQ(1)" class="btn btn-xs btn-outline">09:45 - 11:00 (1 pt)</button>
+        </div>
+      </div>
+
+      <div class="p-3 bg-slate-50 rounded-xl space-y-1.5">
+        <div class="font-bold text-slate-800">2. During the first half-hour after waking in the morning, how tired do you feel?</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+          <button type="button" onclick="recordMEQ(1)" class="btn btn-xs btn-outline">Very Tired (1 pt)</button>
+          <button type="button" onclick="recordMEQ(2)" class="btn btn-xs btn-outline">Fairly Tired (2 pts)</button>
+          <button type="button" onclick="recordMEQ(3)" class="btn btn-xs btn-outline">Fairly Refreshed (3 pts)</button>
+          <button type="button" onclick="recordMEQ(4)" class="btn btn-xs btn-outline">Alert & Ready (4 pts)</button>
+        </div>
+      </div>
+
+      <div id="meq-result" class="p-4 bg-indigo-50 border border-indigo-200 rounded-xl text-center space-y-1">
+        <div class="text-xs text-indigo-900 font-bold uppercase font-mono">Current MEQ Score: <span id="meq-score">22 / 30</span></div>
+        <div class="text-sm font-extrabold text-indigo-700" id="meq-type">Moderate Morning Type (Early Lark)</div>
+        <p class="text-[11px] text-slate-500">Suggested Chronotype: Early Lark &bull; Recommended Wake: 06:00 &bull; Peak Window: 09:00 - 13:00</p>
+      </div>
     </div>
   </div>
+
+  <!-- Account Security (Change Password) -->
+  <div class="glass-card p-6 sm:p-8 rounded-2xl border border-amber-200/70 bg-white/90 shadow-sm space-y-4">
+    <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+      <span>🔒</span> Account Security & Password
+    </h2>
+
+    <form action="/api/v1/auth/change-password" method="POST" class="space-y-4 max-w-md">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Current Password</label>
+        <input type="password" name="current_password" required placeholder="••••••••" class="input input-bordered w-full text-sm" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">New Password (min 8 chars, uppercase + number)</label>
+        <input type="password" name="new_password" minlength="8" required placeholder="••••••••" class="input input-bordered w-full text-sm" />
+      </div>
+
+      <button type="submit" class="btn btn-sm btn-outline border-amber-300 hover:bg-amber-50 text-slate-700 font-bold">
+        Update Password
+      </button>
+    </form>
+  </div>
 </div>
+
+<script>
+let totalMEQ = 22;
+function recordMEQ(pts) {
+  totalMEQ += pts;
+  if (totalMEQ > 30) totalMEQ = 30;
+  document.getElementById('meq-score').innerText = totalMEQ + ' / 30';
+  if (totalMEQ >= 22) {
+    document.getElementById('meq-type').innerText = "Definite Morning Type (Early Lark)";
+  } else if (totalMEQ >= 16) {
+    document.getElementById('meq-type').innerText = "Standard Diurnal Rhythm";
+  } else {
+    document.getElementById('meq-type').innerText = "Evening Chronotype (Late Owl)";
+  }
+}
+</script>
 {{ end }}
