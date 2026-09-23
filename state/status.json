@@ -1,0 +1,11 @@
+{
+  "current_step": "06_verify",
+  "status": "COMPLETED",
+  "iteration_count": 0,
+  "target_builder_step": "none",
+  "feedback_notes": "",
+  "git_checkpoint": "88d19e0",
+  "db_port": 5438,
+  "app_port": 8085,
+  "project_slug": "routinecraft"
+}

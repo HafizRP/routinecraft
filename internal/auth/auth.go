@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"net/http"
@@ -10,6 +11,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	"routinecraft/internal/models"
+	"routinecraft/internal/templates"
 )
 
 var JWTSecret = []byte("super_routinecraft_secret_token_123456_key")
@@ -137,7 +139,14 @@ func RoleMiddleware(role string) func(http.Handler) http.Handler {
 					w.Write([]byte(`{"error":"forbidden: admin access required"}`))
 					return
 				}
-				http.Error(w, "Forbidden", http.StatusForbidden)
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				w.WriteHeader(http.StatusForbidden)
+				var buf bytes.Buffer
+				if err := templates.Error403.ExecuteTemplate(&buf, "403.html", nil); err == nil {
+					buf.WriteTo(w)
+				} else {
+					templates.Error403.Execute(w, nil)
+				}
 				return
 			}
 			next.ServeHTTP(w, r)

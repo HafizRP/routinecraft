@@ -1,11 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -15,13 +17,14 @@ import (
 	"routinecraft/internal/auth"
 	"routinecraft/internal/database"
 	"routinecraft/internal/handlers"
+	"routinecraft/internal/templates"
 )
 
 func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
-		dsn = "postgres://routinecraft_app:SecretTraderPass123!@127.0.0.1:5438/routinecraft_db?sslmode=disable"
+		dsn = "postgres://routinecraft_app:routinecraft_secret_2026@127.0.0.1:5438/routinecraft_db?sslmode=disable"
 	}
 	if s := os.Getenv("JWT_SECRET"); s != "" {
 		auth.JWTSecret = []byte(s)
@@ -54,9 +57,12 @@ func main() {
 		})
 	})
 
-	// Public Routes
+	// Public Routes & Probes
 	r.Get("/healthz", h.Healthz)
+	r.Head("/healthz", h.Healthz)
 	r.Get("/readyz", h.Readyz)
+	r.Head("/readyz", h.Readyz)
+	r.Get("/favicon.ico", h.Favicon)
 	r.Get("/", h.RenderLanding)
 	r.Get("/login", h.RenderLogin)
 	r.Get("/register", h.RenderRegister)
@@ -129,6 +135,24 @@ func main() {
 		ar.Get("/api/v1/admin/plans", h.HandleAdminPlansAPI)
 		ar.Get("/api/v1/admin/sync-logs", h.HandleAdminSyncLogsAPI)
 		ar.Get("/api/v1/admin/export", h.HandleAdminExport)
+	})
+
+	// Custom 404 Handler
+	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/api/") {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusNotFound)
+			w.Write([]byte(`{"error":"not found"}`))
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusNotFound)
+		var buf bytes.Buffer
+		if err := templates.Error404.ExecuteTemplate(&buf, "404.html", nil); err == nil {
+			buf.WriteTo(w)
+		} else {
+			templates.Error404.Execute(w, nil)
+		}
 	})
 
 	port := os.Getenv("PORT")

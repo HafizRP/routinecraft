@@ -7,7 +7,7 @@ COPY . .
 RUN go build -ldflags="-w -s" -o server main.go
 
 FROM alpine:3.19
-RUN apk add --no-cache ca-certificates tzdata curl postgresql-client gzip jq && addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN apk add --no-cache ca-certificates tzdata curl postgresql-client gzip jq bash && addgroup -S appgroup && adduser -S appuser -G appgroup
 WORKDIR /app
 COPY --from=builder /app/server /app/server
 COPY --from=builder /app/scripts /app/scripts

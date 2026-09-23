@@ -1,10 +1,12 @@
 package handlers
 
 import (
+	"bytes"
 	"context"
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
+	"html/template"
 	"log/slog"
 	"math"
 	"net"
@@ -105,9 +107,45 @@ func jsonResp(w http.ResponseWriter, code int, v interface{}) {
 	json.NewEncoder(w).Encode(v)
 }
 
+func renderTemplate(w http.ResponseWriter, tmpl *template.Template, name string, data interface{}) {
+	var buf bytes.Buffer
+	if err := tmpl.ExecuteTemplate(&buf, name, data); err != nil {
+		slog.Error("template render error", "template", name, "err", err)
+		http.Error(w, "Template rendering disruption: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	buf.WriteTo(w)
+}
+
+func (h *Handler) Favicon(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "image/svg+xml")
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	w.Write([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#f59e0b"/><path d="M 50 15 A 35 35 0 0 0 85 50 A 35 35 0 1 1 50 15 Z" fill="#312e81"/><circle cx="42" cy="42" r="6" fill="#fef3c7"/><circle cx="58" cy="58" r="4" fill="#fef3c7"/></svg>`))
+}
+
 // ---------------------------------------------------------------------
 // Client View Handlers
 // ---------------------------------------------------------------------
+
+func parseTimeOrDateTime(s string) time.Time {
+	if s == "" {
+		return time.Time{}
+	}
+	s = strings.TrimSpace(s)
+	if t, err := time.Parse("2006-01-02T15:04", s); err == nil {
+		return t
+	}
+	if t, err := time.Parse("2006-01-02T15:04:05", s); err == nil {
+		return t
+	}
+	now := time.Now()
+	var h, m int
+	if _, err := fmt.Sscanf(s, "%d:%d", &h, &m); err == nil {
+		return time.Date(now.Year(), now.Month(), now.Day(), h, m, 0, 0, now.Location())
+	}
+	return time.Time{}
+}
 
 func (h *Handler) RenderLanding(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html")
@@ -118,21 +156,20 @@ func (h *Handler) RenderLanding(w http.ResponseWriter, r *http.Request) {
 		_ = h.DB.QueryRow(r.Context(), `SELECT id, full_name, email, chronotype, current_streak FROM users WHERE id=$1`, claims.UserID).Scan(&u.ID, &u.FullName, &u.Email, &u.Chronotype, &u.CurrentStreak)
 		user = &u
 	}
-	templates.ClientLanding.ExecuteTemplate(w, "layout.html", map[string]interface{}{"User": user})
+	renderTemplate(w, templates.ClientLanding, "layout.html", map[string]interface{}{"User": user})
 }
 
 func (h *Handler) RenderLogin(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html")
-	templates.ClientLogin.ExecuteTemplate(w, "layout.html", nil)
+	renderTemplate(w, templates.ClientLogin, "layout.html", nil)
 }
 
 func (h *Handler) RenderRegister(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html")
-	templates.ClientRegister.ExecuteTemplate(w, "layout.html", nil)
+	renderTemplate(w, templates.ClientRegister, "layout.html", nil)
 }
 
 func (h *Handler) RenderDashboard(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html")
 	ctx := r.Context()
 	var data map[string]interface{}
 	if claims, ok := ctx.Value(auth.UserCtxKey).(*auth.Claims); ok && claims != nil {
@@ -144,39 +181,84 @@ func (h *Handler) RenderDashboard(w http.ResponseWriter, r *http.Request) {
 		if err == nil {
 			var alignmentScore float64 = 78.5
 			var sleepHours float64 = 7.8
-			h.DB.QueryRow(ctx, `SELECT alignment_score, sleep_duration_hours FROM routine_logs WHERE user_id=$1 ORDER BY logged_at DESC LIMIT 1`, claims.UserID).Scan(&alignmentScore, &sleepHours)
+			_ = h.DB.QueryRow(ctx, `SELECT alignment_score, sleep_duration_hours FROM routine_logs WHERE user_id=$1 ORDER BY logged_at DESC LIMIT 1`, claims.UserID).Scan(&alignmentScore, &sleepHours)
 			category := service.AlignmentCategory(alignmentScore)
 
 			var mp, cw, ew, subs []byte
 			var src *string
-			h.DB.QueryRow(ctx, `SELECT morning_protocol, caffeine_window, evening_winddown, substitutions, source_summary FROM daily_circadian_plans WHERE chronotype=$1 AND plan_date <= CURRENT_DATE ORDER BY plan_date DESC LIMIT 1`, chronotype).Scan(&mp, &cw, &ew, &subs, &src)
+			_ = h.DB.QueryRow(ctx, `SELECT morning_protocol, caffeine_window, evening_winddown, substitutions, source_summary FROM daily_circadian_plans WHERE chronotype=$1 AND plan_date <= CURRENT_DATE ORDER BY plan_date DESC LIMIT 1`, chronotype).Scan(&mp, &cw, &ew, &subs, &src)
 			var mpMap, cwMap, ewMap, subsMap map[string]interface{}
-			json.Unmarshal(mp, &mpMap)
-			json.Unmarshal(cw, &cwMap)
-			json.Unmarshal(ew, &ewMap)
-			json.Unmarshal(subs, &subsMap)
+			_ = json.Unmarshal(mp, &mpMap)
+			_ = json.Unmarshal(cw, &cwMap)
+			_ = json.Unmarshal(ew, &ewMap)
+			_ = json.Unmarshal(subs, &subsMap)
 
 			var glasses int
 			var liters float64
-			h.DB.QueryRow(ctx, `SELECT water_glasses_count, water_intake_liters FROM user_daily_progress WHERE user_id=$1 AND progress_date=CURRENT_DATE`, claims.UserID).Scan(&glasses, &liters)
+			_ = h.DB.QueryRow(ctx, `SELECT water_glasses_count, water_intake_liters FROM user_daily_progress WHERE user_id=$1 AND progress_date=CURRENT_DATE`, claims.UserID).Scan(&glasses, &liters)
 
 			timeline := service.Compute11BiometricWindows(wake)
 			prog := service.ConsistencyProgress(alignmentScore, startPct, targetPct)
+
+			wh, wm := 7, 0
+			if len(wake) >= 5 {
+				fmt.Sscanf(wake[:5], "%d:%d", &wh, &wm)
+			}
+			solarWin := fmt.Sprintf("%02d:%02d - %02d:%02d", wh, wm, (wh+(wm+60)/60)%24, (wm+60)%60)
+			caffCutoff := fmt.Sprintf("%02d:%02d Sharp", (wh+9+(wm+30)/60)%24, (wm+30)%60)
+			targetBed := bed
+			if len(targetBed) >= 5 {
+				targetBed = targetBed[:5]
+			}
+			windows := map[string]string{
+				"SolarWindow":    solarWin,
+				"CaffeineCutoff": caffCutoff,
+				"TargetBedtime":  targetBed,
+			}
+
+			var badges []map[string]string
+			bRows, _ := h.DB.Query(ctx, `SELECT badge_icon, badge_title FROM user_achievements WHERE user_id=$1 ORDER BY unlocked_at DESC`, claims.UserID)
+			if bRows != nil {
+				defer bRows.Close()
+				for bRows.Next() {
+					var icon, title string
+					if err := bRows.Scan(&icon, &title); err == nil {
+						badges = append(badges, map[string]string{"icon": icon, "title": title})
+					}
+				}
+			}
+
+			srcStr := "Stanford & Salk Circadian Research"
+			if src != nil && *src != "" {
+				srcStr = *src
+			}
 
 			data = map[string]interface{}{
 				"User": map[string]interface{}{
 					"FullName": fullName, "Chronotype": chronotype, "CurrentStreak": streak, "MaxStreak": maxStreak,
 					"TypicalWakeTime": wake, "TypicalBedTime": bed, "StartingConsistencyPct": startPct, "TargetConsistencyPct": targetPct,
 				},
+				"ChronotypeBadge":     "🌅 " + chronotype,
+				"Windows":             windows,
 				"AlignmentScore":      alignmentScore,
 				"AlignmentCategory":   category,
+				"SleepHours":          sleepHours,
+				"StartingPct":         startPct,
+				"TargetPct":           targetPct,
+				"CurrentPct":          prog,
 				"ConsistencyProgress": prog,
 				"Timeline":            timeline,
+				"MorningProtocol":     mpMap,
+				"CaffeineWindow":      cwMap,
+				"EveningWinddown":     ewMap,
+				"Substitutions":       subsMap,
+				"SourceSummary":       srcStr,
 				"Plan": map[string]interface{}{
-					"MorningProtocol": mpMap, "CaffeineWindow": cwMap, "EveningWinddown": ewMap, "Substitutions": subsMap, "SourceSummary": src,
+					"MorningProtocol": mpMap, "CaffeineWindow": cwMap, "EveningWinddown": ewMap, "Substitutions": subsMap, "SourceSummary": srcStr,
 				},
 				"WaterGlasses": glasses,
 				"WaterLiters":  liters,
+				"Badges":       badges,
 			}
 		}
 	}
@@ -187,15 +269,51 @@ func (h *Handler) RenderDashboard(w http.ResponseWriter, r *http.Request) {
 				"FullName": "Elena Vance", "Chronotype": "STANDARD_DIURNAL", "CurrentStreak": 7, "MaxStreak": 14,
 				"TypicalWakeTime": "07:00", "TypicalBedTime": "23:00", "StartingConsistencyPct": 52.0, "TargetConsistencyPct": 90.0,
 			},
+			"ChronotypeBadge": "🌅 STANDARD_DIURNAL",
+			"Windows": map[string]string{
+				"SolarWindow":    "07:00 - 08:00",
+				"CaffeineCutoff": "16:30 Sharp",
+				"TargetBedtime":  "23:00",
+			},
 			"AlignmentScore":      86.0,
 			"AlignmentCategory":   "High Synchrony",
+			"SleepHours":          7.8,
+			"StartingPct":         52.0,
+			"TargetPct":           90.0,
+			"CurrentPct":          89.0,
 			"ConsistencyProgress": 89.0,
 			"Timeline":            service.Compute11BiometricWindows("07:00"),
-			"WaterGlasses":        5,
-			"WaterLiters":         1.25,
+			"MorningProtocol": map[string]interface{}{
+				"protocol_title": "Early Morning Solar Lux & CAR Activation",
+				"steps": []string{
+					"View direct outdoor sunlight within 30m of waking",
+					"15 minutes exposure without sunglasses",
+					"Hydrate with 500ml water + electrolyte salt",
+				},
+			},
+			"EveningWinddown": map[string]interface{}{
+				"screen_curfew_time": "21:30",
+				"target_bedtime":     "23:00",
+				"room_temperature_c": 19,
+				"steps": []string{"Dim overhead lights to warm ambient", "Cease screen usage 90m before sleep", "Lower bedroom temp to 19°C"},
+			},
+			"Substitutions": map[string]interface{}{
+				"cloudy_day": "Increase outdoor exposure to 30 mins or use 10,000-lux lamp",
+			},
+			"SourceSummary": "Stanford & Salk Circadian Research",
+			"Plan": map[string]interface{}{
+				"MorningProtocol": map[string]interface{}{"protocol_title": "Early Morning Solar Lux"},
+				"Substitutions":   map[string]interface{}{"cloudy_day": "10,000-lux lamp for 20m"},
+			},
+			"WaterGlasses": 5,
+			"WaterLiters":  1.25,
+			"Badges": []map[string]string{
+				{"icon": "🌅", "title": "First Dawn"},
+				{"icon": "⚡", "title": "Peak Flow"},
+			},
 		}
 	}
-	templates.ClientDashboard.ExecuteTemplate(w, "layout.html", data)
+	renderTemplate(w, templates.ClientDashboard, "layout.html", data)
 }
 
 func (h *Handler) RenderHistory(w http.ResponseWriter, r *http.Request) {
@@ -217,7 +335,7 @@ func (h *Handler) RenderHistory(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	sleepDebt := service.ComputeSleepDebt(logs)
-	templates.ClientHistory.ExecuteTemplate(w, "layout.html", map[string]interface{}{"User": user, "Logs": logs, "SleepDebt": sleepDebt})
+	renderTemplate(w, templates.ClientHistory, "layout.html", map[string]interface{}{"User": user, "Logs": logs, "SleepDebt": sleepDebt})
 }
 
 func (h *Handler) RenderCaffeine(w http.ResponseWriter, r *http.Request) {
@@ -233,7 +351,7 @@ func (h *Handler) RenderCaffeine(w http.ResponseWriter, r *http.Request) {
 		user.TypicalBedTime = "23:00:00"
 	}
 	status := h.getCaffeineStatusForUser(r.Context(), user.ID, user.TypicalWakeTime, user.TypicalBedTime)
-	templates.ClientCaffeine.ExecuteTemplate(w, "layout.html", map[string]interface{}{"User": user, "Status": status})
+	renderTemplate(w, templates.ClientCaffeine, "layout.html", map[string]interface{}{"User": user, "Status": status})
 }
 
 func (h *Handler) RenderProtocols(w http.ResponseWriter, r *http.Request) {
@@ -262,7 +380,7 @@ func (h *Handler) RenderProtocols(w http.ResponseWriter, r *http.Request) {
 		Substitutions:   subsM,
 		SourceSummary:   src,
 	}
-	templates.ClientProtocols.ExecuteTemplate(w, "layout.html", map[string]interface{}{"User": user, "Plan": plan})
+	renderTemplate(w, templates.ClientProtocols, "layout.html", map[string]interface{}{"User": user, "Plan": plan})
 }
 
 func (h *Handler) RenderAchievements(w http.ResponseWriter, r *http.Request) {
@@ -285,7 +403,7 @@ func (h *Handler) RenderAchievements(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	templates.ClientAchievements.ExecuteTemplate(w, "layout.html", map[string]interface{}{"User": user, "Achievements": achievements, "UnlockedMap": unlockedMap})
+	renderTemplate(w, templates.ClientAchievements, "layout.html", map[string]interface{}{"User": user, "Achievements": achievements, "UnlockedMap": unlockedMap})
 }
 
 func (h *Handler) RenderProfile(w http.ResponseWriter, r *http.Request) {
@@ -297,7 +415,7 @@ func (h *Handler) RenderProfile(w http.ResponseWriter, r *http.Request) {
 			&user.ID, &user.Email, &user.FullName, &user.Role, &user.Chronotype, &user.TypicalWakeTime, &user.TypicalBedTime, &user.StartingConsistencyPct, &user.TargetConsistencyPct, &user.CurrentStreak, &user.MaxStreak, &user.CreatedAt,
 		)
 	}
-	templates.ClientProfile.ExecuteTemplate(w, "layout.html", map[string]interface{}{"User": user})
+	renderTemplate(w, templates.ClientProfile, "layout.html", map[string]interface{}{"User": user})
 }
 
 // ---------------------------------------------------------------------
@@ -594,24 +712,28 @@ func (h *Handler) HandleRoutineLog(w http.ResponseWriter, r *http.Request) {
 	}
 	durStr := r.FormValue("sleep_duration_hours")
 	dur, _ := strconv.ParseFloat(durStr, 64)
-	if dur == 0 {
-		dur = 8.0
-	}
 
 	bedStr := r.FormValue("bed_time")
 	wakeStr := r.FormValue("wake_time")
-	var bt, wt time.Time
-	if bedStr != "" {
-		bt, _ = time.Parse("2006-01-02T15:04", bedStr)
-	}
-	if wakeStr != "" {
-		wt, _ = time.Parse("2006-01-02T15:04", wakeStr)
-	}
+	bt := parseTimeOrDateTime(bedStr)
+	wt := parseTimeOrDateTime(wakeStr)
 	if bt.IsZero() {
 		bt = time.Now().Add(-8 * time.Hour)
 	}
 	if wt.IsZero() {
 		wt = time.Now()
+	}
+	if !wt.After(bt) {
+		bt = bt.Add(-24 * time.Hour)
+	}
+	if dur <= 0 {
+		diff := wt.Sub(bt).Hours()
+		if diff > 0 && diff <= 18 {
+			dur = math.Round(diff*10) / 10
+		}
+	}
+	if dur <= 0 || dur > 18 {
+		dur = 8.0
 	}
 
 	score := service.CalcAlignment(dur, sun, qual)
@@ -658,16 +780,21 @@ func (h *Handler) HandleRoutineLog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	jsonResp(w, 201, map[string]interface{}{
-		"id":                   logID,
-		"alignment_score":      score,
-		"alignment_category":   cat,
-		"sleep_duration_hours": dur,
-		"current_streak":       newStreak,
-		"streak":               newStreak,
-		"max_streak":           newMax,
-		"consistency_progress": prog,
-	})
+	if strings.Contains(r.Header.Get("Accept"), "application/json") || r.Header.Get("Content-Type") == "application/json" {
+		jsonResp(w, 201, map[string]interface{}{
+			"id":                   logID,
+			"alignment_score":      score,
+			"alignment_category":   cat,
+			"sleep_duration_hours": dur,
+			"current_streak":       newStreak,
+			"streak":               newStreak,
+			"max_streak":           newMax,
+			"consistency_progress": prog,
+		})
+		return
+	}
+
+	http.Redirect(w, r, "/dashboard", http.StatusSeeOther)
 }
 
 func (h *Handler) HandleRoutinePreview(w http.ResponseWriter, r *http.Request) {
@@ -676,7 +803,20 @@ func (h *Handler) HandleRoutinePreview(w http.ResponseWriter, r *http.Request) {
 	qual, _ := strconv.Atoi(r.FormValue("sleep_quality_rating"))
 	durStr := r.FormValue("sleep_duration_hours")
 	dur, _ := strconv.ParseFloat(durStr, 64)
-	if dur == 0 {
+	if dur <= 0 {
+		bt := parseTimeOrDateTime(r.FormValue("bed_time"))
+		wt := parseTimeOrDateTime(r.FormValue("wake_time"))
+		if !wt.IsZero() && !bt.IsZero() {
+			if !wt.After(bt) {
+				bt = bt.Add(-24 * time.Hour)
+			}
+			diff := wt.Sub(bt).Hours()
+			if diff > 0 && diff <= 18 {
+				dur = math.Round(diff*10) / 10
+			}
+		}
+	}
+	if dur <= 0 {
 		dur = 7.5
 	}
 	score := service.CalcAlignment(dur, sun, qual)
@@ -1080,7 +1220,11 @@ func (h *Handler) HandleNSDRComplete(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(`<div class="alert alert-success font-mono text-xs">✓ NSDR Session Logged & Energy Reset!</div>`))
 		return
 	}
-	jsonResp(w, 200, map[string]interface{}{"nsdr_completed": true, "message": "NSDR session recorded"})
+	if strings.Contains(r.Header.Get("Accept"), "application/json") || r.Header.Get("Content-Type") == "application/json" {
+		jsonResp(w, 200, map[string]interface{}{"nsdr_completed": true, "message": "NSDR session recorded"})
+		return
+	}
+	http.Redirect(w, r, "/protocols", http.StatusSeeOther)
 }
 
 func (h *Handler) HandleWinddownComplete(w http.ResponseWriter, r *http.Request) {
@@ -1090,6 +1234,11 @@ func (h *Handler) HandleWinddownComplete(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	_, _ = h.DB.Exec(r.Context(), `INSERT INTO user_daily_progress (user_id, progress_date, evening_winddown_completed) VALUES ($1,CURRENT_DATE,true) ON CONFLICT (user_id, progress_date) DO UPDATE SET evening_winddown_completed=true, updated_at=NOW()`, claims.UserID)
+	if r.Header.Get("HX-Request") == "true" {
+		w.Header().Set("Content-Type", "text/html")
+		w.Write([]byte(`<div class="alert alert-success font-mono text-xs"><span>🌙</span> Evening wind-down completed! Sleep well.</div>`))
+		return
+	}
 	jsonResp(w, 200, map[string]string{"status": "winddown completed"})
 }
 
@@ -1098,30 +1247,75 @@ func (h *Handler) HandleWinddownComplete(w http.ResponseWriter, r *http.Request)
 // ---------------------------------------------------------------------
 
 func (h *Handler) RenderAdmin(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html")
+	claims, _ := r.Context().Value(auth.UserCtxKey).(*auth.Claims)
+	var userMap map[string]string
+	if claims != nil {
+		userMap = map[string]string{"Email": claims.Email, "FullName": claims.FullName}
+	}
 	stats := h.getAdminStats(r.Context())
-	templates.AdminDashboard.ExecuteTemplate(w, "layout.html", map[string]interface{}{"Stats": stats})
+	renderTemplate(w, templates.AdminDashboard, "layout.html", map[string]interface{}{"Stats": stats, "User": userMap})
 }
 
 func (h *Handler) RenderAdminUsers(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html")
-	rows, _ := h.DB.Query(r.Context(), `SELECT id, full_name, email, role, chronotype, current_streak, is_active FROM users ORDER BY created_at DESC`)
+	claims, _ := r.Context().Value(auth.UserCtxKey).(*auth.Claims)
+	var userMap map[string]string
+	if claims != nil {
+		userMap = map[string]string{"Email": claims.Email, "FullName": claims.FullName}
+	}
+
+	q := strings.TrimSpace(r.URL.Query().Get("q"))
+	query := `SELECT id, full_name, email, role, chronotype, current_streak, is_active FROM users ORDER BY created_at DESC`
+	var rows pgx.Rows
+	var err error
+	if q != "" {
+		query = `SELECT id, full_name, email, role, chronotype, current_streak, is_active FROM users WHERE full_name ILIKE $1 OR email ILIKE $1 ORDER BY created_at DESC`
+		rows, err = h.DB.Query(r.Context(), query, "%"+q+"%")
+	} else {
+		rows, err = h.DB.Query(r.Context(), query)
+	}
+
 	var users []map[string]interface{}
-	if rows != nil {
+	if err == nil && rows != nil {
 		defer rows.Close()
 		for rows.Next() {
 			var id, fn, em, ro, ch string
 			var st int
 			var act bool
-			rows.Scan(&id, &fn, &em, &ro, &ch, &st, &act)
-			users = append(users, map[string]interface{}{"ID": id, "FullName": fn, "Email": em, "Role": ro, "Chronotype": ch, "CurrentStreak": st, "IsActive": act})
+			_ = rows.Scan(&id, &fn, &em, &ro, &ch, &st, &act)
+			users = append(users, map[string]interface{}{
+				"id":            id,
+				"full_name":     fn,
+				"email":         em,
+				"role":          ro,
+				"chronotype":    ch,
+				"streak":        st,
+				"is_active":     act,
+				"ID":            id,
+				"FullName":      fn,
+				"Email":         em,
+				"Role":          ro,
+				"Chronotype":    ch,
+				"CurrentStreak": st,
+				"IsActive":      act,
+			})
 		}
 	}
-	templates.AdminUsers.ExecuteTemplate(w, "layout.html", map[string]interface{}{"Users": users})
+	renderTemplate(w, templates.AdminUsers, "layout.html", map[string]interface{}{
+		"Users": users,
+		"Q":     q,
+		"Page":  1,
+		"Total": len(users),
+		"Limit": 50,
+		"User":  userMap,
+	})
 }
 
 func (h *Handler) RenderAdminUserDetail(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html")
+	claims, _ := r.Context().Value(auth.UserCtxKey).(*auth.Claims)
+	var userMap map[string]string
+	if claims != nil {
+		userMap = map[string]string{"Email": claims.Email, "FullName": claims.FullName}
+	}
 	idStr := chi.URLParam(r, "id")
 	uID, err := uuid.Parse(idStr)
 	if err != nil {
@@ -1129,7 +1323,7 @@ func (h *Handler) RenderAdminUserDetail(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	dossier := h.getUserDossier(r.Context(), uID)
-	templates.AdminUserDetail.ExecuteTemplate(w, "layout.html", map[string]interface{}{"Dossier": dossier})
+	renderTemplate(w, templates.AdminUserDetail, "layout.html", map[string]interface{}{"Dossier": dossier, "User": userMap})
 }
 
 func (h *Handler) HandleAdminUserDetailAPI(w http.ResponseWriter, r *http.Request) {
@@ -1190,49 +1384,133 @@ func (h *Handler) getUserDossier(ctx context.Context, uID uuid.UUID) models.User
 }
 
 func (h *Handler) RenderAdminPlans(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html")
-	rows, _ := h.DB.Query(r.Context(), `SELECT id, plan_date, chronotype, is_overridden FROM daily_circadian_plans ORDER BY plan_date DESC, chronotype ASC LIMIT 30`)
+	claims, _ := r.Context().Value(auth.UserCtxKey).(*auth.Claims)
+	var userMap map[string]string
+	if claims != nil {
+		userMap = map[string]string{"Email": claims.Email, "FullName": claims.FullName}
+	}
+
+	rows, _ := h.DB.Query(r.Context(), `SELECT id, plan_date, chronotype, morning_protocol, caffeine_window, evening_winddown, is_overridden FROM daily_circadian_plans ORDER BY plan_date DESC, chronotype ASC LIMIT 50`)
 	var plans []map[string]interface{}
 	if rows != nil {
 		defer rows.Close()
 		for rows.Next() {
 			var id, ch string
 			var pd time.Time
+			var mp, cw, ew []byte
 			var over bool
-			rows.Scan(&id, &pd, &ch, &over)
-			plans = append(plans, map[string]interface{}{"ID": id, "PlanDate": pd.Format("2006-01-02"), "Chronotype": ch, "IsOverridden": over})
+			_ = rows.Scan(&id, &pd, &ch, &mp, &cw, &ew, &over)
+
+			var mpMap, cwMap, ewMap map[string]interface{}
+			_ = json.Unmarshal(mp, &mpMap)
+			_ = json.Unmarshal(cw, &cwMap)
+			_ = json.Unmarshal(ew, &ewMap)
+
+			mpTitle := "Protocol Active"
+			if t, ok := mpMap["protocol_title"].(string); ok && t != "" {
+				mpTitle = t
+			}
+			cwTitle := "Cutoff Window"
+			if t, ok := cwMap["absolute_cutoff_time"].(string); ok && t != "" {
+				cwTitle = "Cutoff " + t
+			}
+			ewTitle := "Evening Protocol"
+			if t, ok := ewMap["target_bedtime"].(string); ok && t != "" {
+				ewTitle = "Bed " + t
+			}
+
+			p := map[string]interface{}{
+				"id":               id,
+				"plan_date":        pd.Format("2006-01-02"),
+				"chronotype":       ch,
+				"morning_protocol": mpTitle,
+				"caffeine_window":  cwTitle,
+				"evening_winddown": ewTitle,
+				"is_overridden":    over,
+				"ID":               id,
+				"PlanDate":         pd.Format("2006-01-02"),
+				"Chronotype":       ch,
+				"MorningProtocol":  mpTitle,
+				"CaffeineWindow":   cwTitle,
+				"EveningWinddown":  ewTitle,
+				"IsOverridden":     over,
+			}
+			plans = append(plans, p)
 		}
 	}
-	templates.AdminPlans.ExecuteTemplate(w, "layout.html", map[string]interface{}{"Plans": plans})
+	renderTemplate(w, templates.AdminPlans, "layout.html", map[string]interface{}{
+		"Plans": plans,
+		"User":  userMap,
+	})
 }
 
 func (h *Handler) RenderAdminAnalytics(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html")
-	templates.AdminAnalytics.ExecuteTemplate(w, "layout.html", nil)
+	claims, _ := r.Context().Value(auth.UserCtxKey).(*auth.Claims)
+	var userMap map[string]string
+	if claims != nil {
+		userMap = map[string]string{"Email": claims.Email, "FullName": claims.FullName}
+	}
+	renderTemplate(w, templates.AdminAnalytics, "layout.html", map[string]interface{}{"User": userMap})
 }
 
 func (h *Handler) RenderAdminSyncLogs(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html")
-	rows, _ := h.DB.Query(r.Context(), `SELECT id, sync_date, status, trigger_type, duration_ms, details, executed_at FROM sync_logs ORDER BY executed_at DESC LIMIT 50`)
+	claims, _ := r.Context().Value(auth.UserCtxKey).(*auth.Claims)
+	var userMap map[string]string
+	if claims != nil {
+		userMap = map[string]string{"Email": claims.Email, "FullName": claims.FullName}
+	}
+
+	rows, _ := h.DB.Query(r.Context(), `SELECT id, sync_date, status, trigger_type, categories_count, duration_ms, details, executed_at FROM sync_logs ORDER BY executed_at DESC LIMIT 50`)
 	var logs []map[string]interface{}
 	if rows != nil {
 		defer rows.Close()
 		for rows.Next() {
 			var id, status, trigger string
 			var date, exec time.Time
-			var dur int
+			var catCount, dur int
 			var det *string
-			rows.Scan(&id, &date, &status, &trigger, &dur, &det, &exec)
-			logs = append(logs, map[string]interface{}{"ID": id, "SyncDate": date.Format("2006-01-02"), "Status": status, "TriggerType": trigger, "DurationMs": dur, "Details": det, "ExecutedAt": exec.Format("15:04:05")})
+			_ = rows.Scan(&id, &date, &status, &trigger, &catCount, &dur, &det, &exec)
+			detStr := ""
+			if det != nil {
+				detStr = *det
+			}
+			logs = append(logs, map[string]interface{}{
+				"id":               id,
+				"sync_date":        date.Format("2006-01-02"),
+				"status":           status,
+				"trigger_type":     trigger,
+				"categories_count": catCount,
+				"duration_ms":      dur,
+				"details":          detStr,
+				"executed_at":      exec.Format("15:04:05"),
+				"ID":               id,
+				"SyncDate":         date.Format("2006-01-02"),
+				"Status":           status,
+				"TriggerType":      trigger,
+				"CategoriesCount":  catCount,
+				"DurationMs":       dur,
+				"Details":          detStr,
+				"ExecutedAt":       exec.Format("15:04:05"),
+			})
 		}
 	}
-	templates.AdminSyncLogs.ExecuteTemplate(w, "layout.html", map[string]interface{}{"Logs": logs})
+	renderTemplate(w, templates.AdminSyncLogs, "layout.html", map[string]interface{}{
+		"Logs": logs,
+		"User": userMap,
+	})
 }
 
 func (h *Handler) RenderAdminSystem(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html")
+	claims, _ := r.Context().Value(auth.UserCtxKey).(*auth.Claims)
+	var userMap map[string]string
+	if claims != nil {
+		userMap = map[string]string{"Email": claims.Email, "FullName": claims.FullName}
+	}
 	backups := h.listBackups()
-	templates.AdminSystem.ExecuteTemplate(w, "layout.html", map[string]interface{}{"Backups": backups})
+	renderTemplate(w, templates.AdminSystem, "layout.html", map[string]interface{}{
+		"Backups": backups,
+		"User":    userMap,
+	})
 }
 
 func (h *Handler) HandleAdminSystemBackup(w http.ResponseWriter, r *http.Request) {
@@ -1391,15 +1669,42 @@ func (h *Handler) HandlePlanOverride(w http.ResponseWriter, r *http.Request) {
 	ewB, _ := json.Marshal(ew)
 	subsB, _ := json.Marshal(subs)
 	_, _ = h.DB.Exec(r.Context(), `UPDATE daily_circadian_plans SET morning_protocol=$1::jsonb, caffeine_window=$2::jsonb, evening_winddown=$3::jsonb, substitutions=$4::jsonb, is_overridden=true, updated_at=NOW() WHERE id=$5`, string(mpB), string(cwB), string(ewB), string(subsB), id)
-	jsonResp(w, 200, map[string]interface{}{"status": "overridden", "id": id, "is_overridden": true})
+
+	if strings.Contains(r.Header.Get("Accept"), "application/json") || r.Header.Get("Content-Type") == "application/json" {
+		jsonResp(w, 200, map[string]interface{}{"status": "overridden", "id": id, "is_overridden": true})
+		return
+	}
+	http.Redirect(w, r, "/admin/plans", http.StatusSeeOther)
 }
 
 func (h *Handler) HandleUserToggle(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 	var active bool
-	_ = h.DB.QueryRow(r.Context(), `SELECT is_active FROM users WHERE id=$1`, id).Scan(&active)
-	_, _ = h.DB.Exec(r.Context(), `UPDATE users SET is_active=$1, updated_at=NOW() WHERE id=$2`, !active, id)
-	jsonResp(w, 200, map[string]interface{}{"id": id, "is_active": !active})
+	var fn, em, ro, ch string
+	var st int
+	err := h.DB.QueryRow(r.Context(), `SELECT is_active, full_name, email, role, chronotype, current_streak FROM users WHERE id=$1`, id).Scan(&active, &fn, &em, &ro, &ch, &st)
+	if err != nil {
+		http.Error(w, "user not found", 404)
+		return
+	}
+	newActive := !active
+	_, _ = h.DB.Exec(r.Context(), `UPDATE users SET is_active=$1, updated_at=NOW() WHERE id=$2`, newActive, id)
+
+	if r.Header.Get("HX-Request") == "true" {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		activeBadge := `<span class="badge badge-success badge-sm">ACTIVE</span>`
+		if !newActive {
+			activeBadge = `<span class="badge badge-error badge-sm">SUSPENDED</span>`
+		}
+		fmt.Fprintf(w, `<tr><td class="font-medium text-white">%s</td><td class="text-sm">%s</td><td><span class="badge badge-sm">%s</span></td><td><span class="badge badge-warning badge-sm">%s</span></td><td>%d 🔥</td><td>%s</td><td><button class="btn btn-xs btn-ghost" hx-post="/admin/users/%s/toggle-status" hx-target="closest tr" hx-swap="outerHTML">Toggle</button></td></tr>`, fn, em, ro, ch, st, activeBadge, id)
+		return
+	}
+
+	if strings.Contains(r.Header.Get("Accept"), "application/json") || r.Header.Get("Content-Type") == "application/json" {
+		jsonResp(w, 200, map[string]interface{}{"id": id, "is_active": newActive})
+		return
+	}
+	http.Redirect(w, r, "/admin/users", http.StatusSeeOther)
 }
 
 func (h *Handler) HandleSyncTrigger(w http.ResponseWriter, r *http.Request) {

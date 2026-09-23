@@ -42,11 +42,36 @@ func sliceFn(s string, a, b int) string {
 	return s[a:b]
 }
 
+func toFloat(v interface{}) float64 {
+	switch n := v.(type) {
+	case float64:
+		return n
+	case float32:
+		return float64(n)
+	case int:
+		return float64(n)
+	case int64:
+		return float64(n)
+	case int32:
+		return float64(n)
+	case uint:
+		return float64(n)
+	case uint64:
+		return float64(n)
+	default:
+		return 0
+	}
+}
+
 func funcMap() template.FuncMap {
 	return template.FuncMap{
 		"slice": sliceFn,
 		"strEq": func(a, b string) bool { return a == b },
 		"intGt": func(a, b int) bool { return a > b },
+		"lt":    func(a, b interface{}) bool { return toFloat(a) < toFloat(b) },
+		"gt":    func(a, b interface{}) bool { return toFloat(a) > toFloat(b) },
+		"le":    func(a, b interface{}) bool { return toFloat(a) <= toFloat(b) },
+		"ge":    func(a, b interface{}) bool { return toFloat(a) >= toFloat(b) },
 	}
 }
 
@@ -61,9 +86,9 @@ func InitTemplates() {
 	ClientAchievements = template.Must(template.New("layout.html").Funcs(funcMap()).ParseFS(FS, "client/layout.html", "client/achievements.html"))
 	ClientProfile = template.Must(template.New("layout.html").Funcs(funcMap()).ParseFS(FS, "client/layout.html", "client/profile.html"))
 
-	Error404 = template.Must(template.ParseFS(FS, "errors/404.html"))
-	Error403 = template.Must(template.ParseFS(FS, "errors/403.html"))
-	Error500 = template.Must(template.ParseFS(FS, "errors/500.html"))
+	Error404 = template.Must(template.New("404.html").Funcs(funcMap()).ParseFS(FS, "errors/404.html"))
+	Error403 = template.Must(template.New("403.html").Funcs(funcMap()).ParseFS(FS, "errors/403.html"))
+	Error500 = template.Must(template.New("500.html").Funcs(funcMap()).ParseFS(FS, "errors/500.html"))
 
 	AdminDashboard = template.Must(template.New("layout.html").Funcs(funcMap()).ParseFS(FS, "admin/layout.html", "admin/dashboard.html"))
 	AdminUsers = template.Must(template.New("layout.html").Funcs(funcMap()).ParseFS(FS, "admin/layout.html", "admin/users.html"))

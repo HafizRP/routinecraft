@@ -1,0 +1,261 @@
+{
+  "project": "RoutineCraft",
+  "version": "1.0.0",
+  "ports": {
+    "db_port": 5438,
+    "app_port": 8085
+  },
+  "tables": [
+    "users",
+    "routine_logs",
+    "caffeine_logs",
+    "daily_circadian_plans",
+    "user_daily_progress",
+    "user_achievements",
+    "sync_logs"
+  ],
+  "client_routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "page": "C1 Landing"
+    },
+    {
+      "method": "GET",
+      "path": "/login",
+      "page": "C2 Auth Login"
+    },
+    {
+      "method": "GET",
+      "path": "/register",
+      "page": "C2 Auth Register"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard",
+      "page": "C3 Circadian Command Center"
+    },
+    {
+      "method": "GET",
+      "path": "/history",
+      "page": "C4 Routine History & Trends"
+    },
+    {
+      "method": "GET",
+      "path": "/caffeine",
+      "page": "C5 Chrono-Pharmacology Caffeine Hub"
+    },
+    {
+      "method": "GET",
+      "path": "/protocols",
+      "page": "C6 Circadian Protocols & Recovery Lab"
+    },
+    {
+      "method": "GET",
+      "path": "/achievements",
+      "page": "C7 Milestone Gamification Trophy Room"
+    },
+    {
+      "method": "GET",
+      "path": "/profile",
+      "page": "C8 Profile & Chronotype Settings"
+    }
+  ],
+  "admin_routes": [
+    {
+      "method": "GET",
+      "path": "/admin",
+      "page": "A1 Executive Overview & KPI Dashboard"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/plans",
+      "page": "A2 Daily Circadian Protocols Manager"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/users",
+      "page": "A3 User Directory Console"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/users/{id}",
+      "page": "A4 User Inspection Dossier"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/analytics",
+      "page": "A5 Chronobiology & Compliance Analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/sync-logs",
+      "page": "A6 Hermes Cron & Sync Operations"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/system",
+      "page": "A7 System Health & Maintenance Console"
+    }
+  ],
+  "api_routes": [
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "auth": "public",
+      "rate_limited": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "auth": "public",
+      "rate_limited": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "auth": "authenticated"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/change-password",
+      "auth": "authenticated",
+      "rate_limited": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/user/profile",
+      "auth": "authenticated"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/user/profile",
+      "auth": "authenticated"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/user/achievements",
+      "auth": "authenticated"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/routine/preview",
+      "auth": "authenticated"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/routine/log",
+      "auth": "authenticated"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/routine/{id}",
+      "auth": "authenticated"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/routine/history",
+      "auth": "authenticated"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/routine/sleep-debt",
+      "auth": "authenticated"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/routine/export",
+      "auth": "authenticated"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/circadian/timeline",
+      "auth": "authenticated"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/caffeine/log",
+      "auth": "authenticated"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/caffeine/status",
+      "auth": "authenticated"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/recommendations/today",
+      "auth": "authenticated"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/recommendations/swap",
+      "auth": "authenticated"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/recommendations/progress",
+      "auth": "authenticated"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/recommendations/hydration",
+      "auth": "authenticated"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/recommendations/nsdr-complete",
+      "auth": "authenticated"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/recommendations/winddown-complete",
+      "auth": "authenticated"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/plans/{id}/override",
+      "auth": "admin"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/users/{id}/toggle-status",
+      "auth": "admin"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/sync/trigger",
+      "auth": "admin"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/system/backup",
+      "auth": "admin"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/system/backup/download/{file}",
+      "auth": "admin"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/stats",
+      "auth": "admin"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/export",
+      "auth": "admin"
+    },
+    {
+      "method": "GET",
+      "path": "/healthz",
+      "auth": "public"
+    },
+    {
+      "method": "GET",
+      "path": "/readyz",
+      "auth": "public"
+    }
+  ]
+}
